@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v5 吉卜力版</title>
+  <title>蘭嶼達悟族・飛魚季 v6 手繪版</title>
   <style>
     * {
       box-sizing: border-box;
@@ -30,81 +30,82 @@
     }
     .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .hud-pill {
-      background: rgba(255, 250, 240, 0.94);
-      color: #2f4858;
+      background: rgba(252, 246, 232, 0.95);
+      color: #2f3e46;
       font-weight: 800; font-size: 13px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      box-shadow: 0 3px 10px rgba(47, 72, 88, 0.18);
-      border: 2.5px solid #3a5a40;
+      box-shadow: 0 2px 8px rgba(47, 62, 70, 0.2);
+      border: 2px solid #3d405b;
       white-space: nowrap;
       display: flex; align-items: center; gap: 4px;
     }
-    .hud-pill.level { background: #ffe599; color: #6c4600; border-color: #bc6c25; }
-    #soundBtn { pointer-events: auto; cursor: pointer; background: #fefae0; }
+    .hud-pill.level { background: #ffe599; color: #6c4600; border-color: #b07d2b; }
+    .hud-pill.boat { background: #d8f3dc; color: #1b4332; border-color: #2d6a4f; }
+    #soundBtn { pointer-events: auto; cursor: pointer; background: #fcf6e8; }
     #hintBanner {
       position: absolute;
       top: max(56px, calc(env(safe-area-inset-top) + 46px));
       left: 50%; transform: translateX(-50%);
-      background: rgba(254, 250, 224, 0.96);
-      color: #5c3a00;
-      border: 2.5px solid #bc6c25;
+      background: rgba(252, 246, 232, 0.96);
+      color: #4a3520;
+      border: 2px solid #b07d2b;
       border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 14px; font-weight: 800;
+      padding: 7px 15px;
+      font-size: 13.5px; font-weight: 800;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.14);
       z-index: 10; pointer-events: none; display: none;
     }
     .overlay {
       position: absolute; inset: 0;
       display: flex; justify-content: center; align-items: center;
-      background: rgba(34, 70, 88, 0.52);
+      background: rgba(34, 58, 72, 0.55);
       backdrop-filter: blur(4px);
       z-index: 20; padding: 16px;
     }
     .overlay.hidden { display: none; }
     .card {
-      background: #fefae0;
+      background: #fcf6e8;
       border: 4px solid #3a2e25;
-      border-radius: 26px;
-      max-width: 440px; width: 100%;
-      padding: 26px 20px;
+      border-radius: 24px;
+      max-width: 450px; width: 100%;
+      padding: 24px 20px;
       text-align: center;
       box-shadow: 0 18px 40px rgba(34, 48, 56, 0.35);
       position: relative; overflow: hidden;
     }
     .tao-stripe {
       position: absolute; left: 0; right: 0; height: 10px;
-      background: repeating-linear-gradient(90deg, #bc4749 0px, #bc4749 20px, #fefae0 20px, #fefae0 40px, #3a2e25 40px, #3a2e25 60px);
+      background: repeating-linear-gradient(90deg, #b83b3b 0px, #b83b3b 20px, #fcf6e8 20px, #fcf6e8 40px, #2b241f 40px, #2b241f 60px);
     }
     .tao-stripe.top { top: 0; }
     .tao-stripe.bottom { bottom: 0; }
-    .card h1 { margin: 8px 0 6px; font-size: 24px; color: #264653; }
-    .subtitle { font-size: 13px; color: #bc4749; font-weight: 800; margin-bottom: 12px; }
+    .card h1 { margin: 8px 0 4px; font-size: 23px; color: #264653; }
+    .subtitle { font-size: 13px; color: #b83b3b; font-weight: 800; margin-bottom: 10px; }
     .rules {
       text-align: left;
-      background: #eef7f2;
+      background: #eef5ee;
       border-radius: 14px;
-      padding: 12px 14px; margin: 12px 0 16px;
-      font-size: 13.5px; line-height: 1.72; color: #264653;
-      border: 2px solid #b7e4c7;
+      padding: 12px 14px; margin: 10px 0 14px;
+      font-size: 13px; line-height: 1.68; color: #264653;
+      border: 2px solid #b7d4be;
     }
-    .rules b { color: #bc4749; }
+    .rules b { color: #b83b3b; }
     .btn {
-      background: #bc4749; color: #fefae0;
-      border: 3px solid #3a2e25; border-radius: 999px;
+      background: #b83b3b; color: #fcf6e8;
+      border: 3px solid #2b241f; border-radius: 999px;
       font-size: 16px; font-weight: 800;
       padding: 11px 30px; cursor: pointer;
-      box-shadow: 0 4px 0 #3a2e25;
+      box-shadow: 0 4px 0 #2b241f;
     }
-    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #3a2e25; }
+    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b241f; }
     .tip-box {
       background: #fff3cd;
-      border-left: 5px solid #bc6c25;
+      border-left: 5px solid #b07d2b;
       padding: 10px 12px; border-radius: 10px;
-      text-align: left; font-size: 13.5px; line-height: 1.6; color: #5c3a00;
-      margin: 12px 0 18px;
+      text-align: left; font-size: 13.5px; line-height: 1.6; color: #4a3520;
+      margin: 12px 0 16px;
     }
   </style>
 </head>
@@ -114,9 +115,10 @@
 
     <div id="hud">
       <div class="hud-group">
-        <div class="hud-pill" id="stagePill">第 1 關：捕飛魚</div>
+        <div class="hud-pill" id="stagePill">第 1 關：捕魚</div>
         <div class="hud-pill level" id="levelPill">Lv.1</div>
-        <div class="hud-pill" id="progressPill">🐟 0 / 5</div>
+        <div class="hud-pill boat" id="boatPill">小拼板舟</div>
+        <div class="hud-pill" id="progressPill">分數 0 / 10</div>
       </div>
       <button id="soundBtn" class="hud-pill" type="button">🔊 開</button>
     </div>
@@ -127,11 +129,15 @@
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1>蘭嶼達悟族・飛魚季</h1>
-        <div class="subtitle">v5 吉卜力童話版・3 大關卡 × 3 等級</div>
+        <div class="subtitle">v6 手繪繪本・寫實魚類圖鑑版</div>
         <div class="rules">
-          <div><b>① 拼板舟捕魚</b>：飛魚會由少到多亂飛！<b>千萬別抓到黑色海豚</b>，否則海神懲罰、漁船碎裂！</div>
-          <div><b>② 殺魚與處理</b>：劃肚殺魚 → 點擊清理內臟 → 刮除魚鱗 → 撒海鹽（共 3 種不同飛魚）</div>
-          <div><b>③ 日曬飛魚乾</b>：把魚拖上木架晾曬，小心小鳥俯衝把魚肉<b>叼走</b>！</div>
+          <div><b>① 達悟魚類分級（滿 10 分換大船！）</b>：</div>
+          <div>・<b>男人魚 (+3 分)</b>：鬼頭刀、石斑</div>
+          <div>・<b>女人魚 (+2 分)</b>：飛魚、白毛</div>
+          <div>・<b>老人魚 (+1 分)</b>：蝴蝶魚、角蝶</div>
+          <div>・<b>禁忌</b>：別抓到黑色海豚，否則海神懲罰碎船！</div>
+          <div><b>② 寫實殺魚</b>：劃肚 → 清真實內臟（鰓/鰾/肝/膽/胃腸）→ 刮魚鱗 → 撒鹽</div>
+          <div><b>③ 日曬魚乾</b>：掛上木架，趕走會叼走魚的小鳥！</div>
         </div>
         <button id="startBtn" class="btn" type="button">開始體驗</button>
         <div class="tao-stripe bottom"></div>
@@ -152,10 +158,10 @@
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1>大豐收！飛魚季全破！</h1>
-        <div class="subtitle">你已通過 3 關 × 3 等級的所有挑戰</div>
+        <div class="subtitle">你已熟悉達悟族男人魚、女人魚與老人魚的文化</div>
         <div class="tip-box">
           🌊 <b>與大海共生的智慧：</b><br>
-          尊重大海的禁忌不誤捕海豚、只取所需的飛魚，並依循傳統完整殺魚、清理、去鱗、鹽漬與日曬，這就是蘭嶼達悟族最溫柔的海洋文化。
+          從區分男人魚、女人魚與老人魚、遵守不誤捕海豚的禁忌，到敬重地清理魚隻並細心日曬，這就是蘭嶼達悟族世代傳承的海洋生活。
         </div>
         <button id="restartBtn" class="btn" type="button">再玩一次</button>
         <div class="tao-stripe bottom"></div>
@@ -174,7 +180,7 @@
       var SEA_Y = H * 0.58;
       var sf = 1;
 
-      var boat = { x: W / 2, y: SEA_Y + 95, speed: 450, netTimer: 0, netCooldown: 0, tilt: 0, broken: false };
+      var boat = { x: W / 2, y: SEA_Y + 95, speed: 460, netTimer: 0, netCooldown: 0, tilt: 0, broken: false, big: false };
       var boatShards = [];
 
       function resize() {
@@ -192,6 +198,7 @@
 
       var stagePill = document.getElementById('stagePill');
       var levelPill = document.getElementById('levelPill');
+      var boatPill = document.getElementById('boatPill');
       var progressPill = document.getElementById('progressPill');
       var hintBanner = document.getElementById('hintBanner');
       var soundBtn = document.getElementById('soundBtn');
@@ -204,7 +211,7 @@
       var stageTitle = document.getElementById('stageTitle');
       var stageInfo = document.getElementById('stageInfo');
 
-      // ===== 音效引擎 =====
+      // 音效
       var soundEnabled = true;
       var audioCtx = null;
       function ensureAudio() {
@@ -219,15 +226,14 @@
       function playTone(freq, dur, type, vol, slideTo) {
         if (!soundEnabled) return;
         try {
-          ensureAudio();
-          if (!audioCtx) return;
+          ensureAudio(); if (!audioCtx) return;
           var now = audioCtx.currentTime;
           var osc = audioCtx.createOscillator();
           var gain = audioCtx.createGain();
           osc.type = type || 'sine';
           osc.frequency.setValueAtTime(freq || 600, now);
           if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + (dur || 0.14));
-          gain.gain.setValueAtTime(vol || 0.13, now);
+          gain.gain.setValueAtTime(vol || 0.12, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + (dur || 0.14));
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now); osc.stop(now + (dur || 0.14) + 0.02);
@@ -236,8 +242,7 @@
       function playNoise(dur, freq, vol) {
         if (!soundEnabled) return;
         try {
-          ensureAudio();
-          if (!audioCtx) return;
+          ensureAudio(); if (!audioCtx) return;
           var now = audioCtx.currentTime;
           var len = Math.floor(audioCtx.sampleRate * dur);
           var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
@@ -247,36 +252,20 @@
           var filter = audioCtx.createBiquadFilter();
           filter.type = 'bandpass'; filter.frequency.value = freq || 900;
           var gain = audioCtx.createGain();
-          gain.gain.setValueAtTime(vol || 0.12, now);
+          gain.gain.setValueAtTime(vol || 0.11, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
           src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
           src.start(now);
         } catch (e) {}
       }
-      function playSplash() { playNoise(0.14, 950, 0.1); }
-      function playScrape() { playNoise(0.08, 2200, 0.08); }
-      function playThunderCrash() {
-        playNoise(0.65, 240, 0.25);
-        playTone(140, 0.5, 'sawtooth', 0.18, 42);
-      }
-      function playBirdChirp() {
-        playTone(1450, 0.09, 'sine', 0.08, 1950);
-        setTimeout(function() { playTone(1650, 0.09, 'sine', 0.07, 1300); }, 95);
-      }
-      function playCatchChime(isGold) {
-        if (isGold) {
-          playTone(784, 0.12, 'triangle', 0.14);
-          setTimeout(function() { playTone(1046, 0.18, 'triangle', 0.15); }, 90);
-        } else {
-          playTone(580 + Math.random() * 160, 0.13, 'triangle', 0.13, 820);
-        }
-      }
+      function playSplash() { playNoise(0.14, 950, 0.09); }
+      function playScrape() { playNoise(0.08, 2100, 0.07); }
+      function playThunderCrash() { playNoise(0.65, 240, 0.24); playTone(140, 0.5, 'sawtooth', 0.18, 42); }
+      function playBirdChirp() { playTone(1450, 0.09, 'sine', 0.08, 1950); }
       function playSuccessFanfare() {
         var notes = [523, 659, 784, 1046];
         for (var i = 0; i < notes.length; i++) {
-          (function(n, idx) {
-            setTimeout(function() { playTone(n, 0.22, 'triangle', 0.13); }, idx * 95);
-          })(notes[i], i);
+          (function(n, idx) { setTimeout(function() { playTone(n, 0.22, 'triangle', 0.13); }, idx * 90); })(notes[i], i);
         }
       }
       soundBtn.addEventListener('click', function(e) {
@@ -286,179 +275,167 @@
       });
 
       var phase = 'start';
-      var lastTime = 0;
-      var elapsed = 0;
-      var shakeTime = 0;
-      var flashAlpha = 0;
-      var particles = [];
-      var floatingTexts = [];
-      var pointerDown = false;
-      var pointerX = W / 2;
-      var pointerY = H / 2;
-
+      var lastTime = 0, elapsed = 0, shakeTime = 0, flashAlpha = 0;
+      var particles = [], floatingTexts = [];
+      var pointerDown = false, pointerX = W / 2, pointerY = H / 2;
       var clouds = [
-        { x: 0.12, y: 0.2, s: 1.1, spd: 0.01 },
-        { x: 0.48, y: 0.14, s: 0.9, spd: 0.008 },
-        { x: 0.85, y: 0.25, s: 1.2, spd: 0.013 }
+        { x: 0.14, y: 0.2, s: 1.05, spd: 0.01 },
+        { x: 0.52, y: 0.14, s: 0.9, spd: 0.008 },
+        { x: 0.86, y: 0.24, s: 1.15, spd: 0.012 }
       ];
 
       function addFloatText(x, y, text, color) {
-        floatingTexts.push({ x: x, y: y, text: text, color: color || '#ffffff', life: 1.0, maxLife: 1.0 });
+        floatingTexts.push({ x: x, y: y, text: text, color: color || '#ffffff', life: 1.05, maxLife: 1.05 });
       }
       function spawnBurst(x, y, color, count) {
         for (var i = 0; i < (count || 10); i++) {
           var a = (Math.PI * 2 * i) / (count || 10) + Math.random() * 0.4;
-          var spd = 70 + Math.random() * 120;
-          particles.push({ x: x, y: y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.55, maxLife: 0.55, r: 3.5 + Math.random() * 3.5, color: color });
+          var spd = 70 + Math.random() * 110;
+          particles.push({ x: x, y: y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.55, maxLife: 0.55, r: 3.5 + Math.random() * 3, color: color });
         }
       }
 
-      var catchLevel = 1;
-      var prepLevel = 1;
-      var dryLevel = 1;
+      // ===== 達悟族魚類資料庫 =====
+      var fishCatalog = [
+        { id: 'mahi', name: '鬼頭刀', group: '男人魚', score: 3, r: 28 },
+        { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 24 },
+        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 22 },
+        { id: 'chub', name: '白毛', group: '女人魚', score: 2, r: 22 },
+        { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 20 },
+        { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 20 }
+      ];
 
-      // ===== 第 1 關：捕飛魚 =====
+      var catchLevel = 1, prepLevel = 1, dryLevel = 1;
       var keys = { left: false, right: false };
       var fishes = [];
-      var caughtCount = 0;
-      var catchGoal = 5;
+      var catchScore = 0;
+      var catchGoal = 10;
       var spawnTimer = 0;
 
       function startCatchStage(lvl) {
         catchLevel = lvl || 1;
         phase = 'catch';
-        caughtCount = 0;
-        catchGoal = catchLevel === 1 ? 5 : (catchLevel === 2 ? 7 : 10);
-        fishes = [];
-        boatShards = [];
+        catchScore = catchLevel === 1 ? 0 : 10;
+        catchGoal = catchLevel === 1 ? 10 : 22;
+        boat.big = catchLevel >= 2;
         boat.broken = false;
         boat.x = W / 2;
+        fishes = [];
+        boatShards = [];
         spawnTimer = 0.4;
-        stagePill.textContent = '第 1 關：捕飛魚';
+        stagePill.textContent = '第 1 關：捕魚';
         levelPill.textContent = 'Lv.' + catchLevel;
-        progressPill.textContent = '🐟 0 / ' + catchGoal;
+        boatPill.textContent = boat.big ? '🚢 大拼板舟' : '🚣 小拼板舟';
+        boatPill.style.display = 'flex';
+        progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
         hintBanner.style.display = 'block';
         hintBanner.textContent = catchLevel === 1
-          ? '🚣 滑動漁網捕飛魚！別抓到黑色海豚！'
-          : (catchLevel === 2 ? '🌊 飛魚開始四處亂飛！小心黑色海豚！' : '⚡ 大量飛魚亂飛中！守護海豚禁忌！');
+          ? '男人魚+3 女人魚+2 老人魚+1・滿10分換大船！'
+          : '大船升級！網子變更大囉！別抓黑色海豚！';
       }
 
-      function triggerDolphinPenalty(dx, dy) {
+      function triggerDolphinPenalty() {
         boat.broken = true;
         playThunderCrash();
         shakeTime = 0.5;
         flashAlpha = 0.85;
-        spawnBurst(boat.x, boat.y, '#ffe066', 20);
+        spawnBurst(boat.x, boat.y, '#ffe599', 20);
         addFloatText(boat.x, boat.y - 90, '海神震怒！', '#ffccd5');
         boatShards = [];
-        var colors = ['#fefae0', '#bc4749', '#3a2e25', '#d4a373'];
+        var colors = ['#fcf6e8', '#b83b3b', '#3a2e25', '#d4a373'];
         for (var i = 0; i < 16; i++) {
           boatShards.push({
-            x: boat.x + (Math.random() - 0.5) * 80,
-            y: boat.y + (Math.random() - 0.5) * 20,
-            vx: (Math.random() - 0.5) * 320,
-            vy: -160 - Math.random() * 200,
-            rot: Math.random() * 6,
-            vr: (Math.random() - 0.5) * 10,
-            w: 18 + Math.random() * 20,
-            h: 6 + Math.random() * 8,
-            c: colors[i % colors.length]
+            x: boat.x + (Math.random() - 0.5) * 80, y: boat.y + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 320, vy: -160 - Math.random() * 200,
+            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10,
+            w: 18 + Math.random() * 20, h: 6 + Math.random() * 8, c: colors[i % colors.length]
           });
         }
         phase = 'broken';
         setTimeout(function() {
           showStageClear(
             '⚡ 漁船碎裂！海神懲罰',
-            '🐬 <b>達悟族的海洋禁忌：</b><br>黑色的<b>海豚</b>是大海的守護者，絕對不能捕捉！不小心抓到會被海神懲罰、撞碎拼板舟。請重新挑戰這一級吧！',
+            '🐬 <b>達悟族的海洋禁忌：</b><br>黑色<b>海豚</b>是海神的使者，誤捕會被懲罰碎船！請重新挑戰這一級。',
             '重新挑戰 Lv.' + catchLevel,
             function() { startCatchStage(catchLevel); }
           );
         }, 900);
       }
 
-      // ===== 第 2 關：殺魚 → 清內臟 → 刮魚鱗 → 撒鹽 =====
-      var fishSpecies = [
-        { name: '黑鰭飛魚', body: '#b8e8ff', belly: '#fefae0', stroke: '#264653', fin: '#457b9d', scales: 12, organs: 3, salt: 5, scale: 1.0 },
-        { name: '紅斑飛魚', body: '#ffd6ba', belly: '#fff8ee', stroke: '#7f4f24', fin: '#e07a5f', scales: 18, organs: 4, salt: 7, scale: 1.08 },
-        { name: '金光飛魚王', body: '#ffe599', belly: '#fffdf2', stroke: '#9c6644', fin: '#e9c46a', scales: 24, organs: 5, salt: 9, scale: 1.15 }
-      ];
-      var prepStep = 0; // 0:劃肚殺魚 1:清內臟 2:刮魚鱗 3:撒鹽
+      // ===== 第 2 關：寫實魚內臟解剖 =====
+      var prepStep = 0; // 0:劃肚 1:清寫實內臟 2:刮魚鱗 3:撒鹽
       var cutProgress = 0;
       var organs = [];
       var scales = [];
       var saltDots = [];
       var saltShakes = 0;
-      var currentFish = fishSpecies[0];
+
+      var prepTargets = [
+        { name: '飛魚（女人魚）', scales: 14, salt: 5, id: 'flying' },
+        { name: '鬼頭刀（男人魚）', scales: 20, salt: 7, id: 'mahi' }
+      ];
+      var currentPrep = prepTargets[0];
 
       function initPrepStage(lvl) {
         prepLevel = lvl || 1;
-        currentFish = fishSpecies[prepLevel - 1];
+        currentPrep = prepTargets[prepLevel - 1];
         phase = 'prep';
         prepStep = 0;
         cutProgress = 0;
         saltDots = [];
         saltShakes = 0;
+        boatPill.style.display = 'none';
 
-        organs = [];
-        for (var o = 0; o < currentFish.organs; o++) {
-          organs.push({
-            ox: -58 + (o * (116 / Math.max(1, currentFish.organs - 1))),
-            oy: 16 + (o % 2 === 0 ? -4 : 5),
-            r: 13 + Math.random() * 4,
-            removed: false,
-            color: o % 2 === 0 ? '#bc4749' : '#9c6644'
-          });
-        }
+        // 參考湖擬鯉解剖圖的寫實位置與名稱
+        organs = [
+          { key: 'gill', label: '鰓', ox: -72, oy: -4, r: 22, removed: false },
+          { key: 'swim', label: '鰾', ox: 8, oy: -8, r: 26, removed: false },
+          { key: 'liver', label: '肝', ox: -28, oy: 20, r: 18, removed: false },
+          { key: 'gall', label: '膽', ox: -6, oy: 12, r: 10, removed: false },
+          { key: 'gut', label: '胃腸', ox: 34, oy: 22, r: 26, removed: false }
+        ];
 
         scales = [];
-        var cols = Math.ceil(currentFish.scales / 2);
-        for (var i = 0; i < currentFish.scales; i++) {
+        var cols = Math.ceil(currentPrep.scales / 2);
+        for (var i = 0; i < currentPrep.scales; i++) {
           var row = Math.floor(i / cols);
           var col = i % cols;
           scales.push({
             ox: -82 + (col * (164 / Math.max(1, cols - 1))),
-            oy: -24 + row * 20 + (Math.random() - 0.5) * 4,
+            oy: -34 + row * 16 + (Math.random() - 0.5) * 3,
             removed: false, vx: 0, vy: 0, life: 1
           });
         }
 
-        stagePill.textContent = '第 2 關：' + currentFish.name;
+        stagePill.textContent = '第 2 關：' + currentPrep.name;
         levelPill.textContent = 'Lv.' + prepLevel;
         progressPill.textContent = '步驟 1 / 4';
         hintBanner.style.display = 'block';
         hintBanner.textContent = '🔪 沿著紅色虛線劃開魚肚殺魚！';
       }
 
-      // ===== 第 3 關：日曬飛魚乾（小鳥會叼走） =====
-      var rackFish = [];
-      var draggingFish = null;
-      var birds = [];
-      var birdTimer = 1.6;
-      var dryGoal = 3;
+      // ===== 第 3 關：日曬飛魚乾 =====
+      var rackFish = [], draggingFish = null, birds = [], birdTimer = 1.6, dryGoal = 3;
 
       function initDryStage(lvl) {
         dryLevel = lvl || 1;
         phase = 'dry';
         draggingFish = null;
         birds = [];
-        birdTimer = 1.6 - dryLevel * 0.25;
-        dryGoal = dryLevel === 1 ? 3 : (dryLevel === 2 ? 4 : 5);
+        birdTimer = 1.5 - dryLevel * 0.2;
+        dryGoal = dryLevel === 1 ? 3 : 5;
+        boatPill.style.display = 'none';
         var startY = H * 0.76;
         rackFish = [];
         for (var i = 0; i < dryGoal; i++) {
           var fx = W * (0.16 + (0.68 / Math.max(1, dryGoal - 1)) * i);
-          if (dryGoal === 1) fx = W * 0.5;
-          rackFish.push({
-            id: i, x: fx, y: startY, homeX: fx, homeY: startY,
-            hung: false, slotX: fx, slotY: H * 0.36 + 46 * sf,
-            stolenBy: null
-          });
+          rackFish.push({ id: i, x: fx, y: startY, homeX: fx, homeY: startY, hung: false, slotX: fx, slotY: H * 0.36 + 46 * sf, stolenBy: null });
         }
         stagePill.textContent = '第 3 關：日曬魚乾';
         levelPill.textContent = 'Lv.' + dryLevel;
         updateDryProgress();
         hintBanner.style.display = 'block';
-        hintBanner.textContent = '☀️ 掛上木架晾曬！快點小鳥防止魚被叼走！';
+        hintBanner.textContent = '☀️ 掛上木架！小心小鳥會俯衝叼走魚！';
       }
 
       function updateDryProgress() {
@@ -477,25 +454,14 @@
         stageOverlay.classList.remove('hidden');
         nextStageBtn.onclick = function() {
           stageOverlay.classList.add('hidden');
-          ensureAudio();
-          playTone(660, 0.14, 'triangle');
+          ensureAudio(); playTone(660, 0.14, 'triangle');
           nextCallback();
         };
       }
 
-      startBtn.addEventListener('click', function() {
-        ensureAudio(); playSplash();
-        startOverlay.classList.add('hidden');
-        startCatchStage(1);
-      });
-      restartBtn.addEventListener('click', function() {
-        ensureAudio(); playSplash();
-        endOverlay.classList.add('hidden');
-        startCatchStage(1);
-      });
-
-      window.addEventListener('resize', resize);
-      resize();
+      startBtn.addEventListener('click', function() { ensureAudio(); playSplash(); startOverlay.classList.add('hidden'); startCatchStage(1); });
+      restartBtn.addEventListener('click', function() { ensureAudio(); playSplash(); endOverlay.classList.add('hidden'); startCatchStage(1); });
+      window.addEventListener('resize', resize); resize();
 
       window.addEventListener('keydown', function(e) {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
@@ -509,73 +475,69 @@
 
       function triggerNet() {
         if (boat.netCooldown > 0 || boat.broken) return;
-        boat.netTimer = 0.36;
-        boat.netCooldown = 0.32;
+        boat.netTimer = 0.36; boat.netCooldown = 0.32;
         playSplash();
       }
 
       function handlePointerDown(x, y) {
         ensureAudio();
-        pointerDown = true;
-        pointerX = x; pointerY = y;
+        pointerDown = true; pointerX = x; pointerY = y;
 
         if (phase === 'catch') {
           boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, x));
           triggerNet();
         } else if (phase === 'prep') {
           var cx = W / 2, cy = H * 0.5;
-          var fs = sf * currentFish.scale;
           if (prepStep === 1) {
-            var removedAny = false;
+            var hitOrgan = false;
             for (var o = 0; o < organs.length; o++) {
               var og = organs[o];
               if (!og.removed) {
-                var ox = cx + og.ox * fs, oy = cy + og.oy * fs;
-                if (Math.hypot(x - ox, y - oy) < 34 * fs) {
-                  og.removed = true;
-                  removedAny = true;
-                  playTone(320 + Math.random() * 140, 0.09, 'sine', 0.14, 180);
-                  spawnBurst(ox, oy, '#ffccd5', 8);
+                var ox = cx + og.ox * sf, oy = cy + og.oy * sf;
+                if (Math.hypot(x - ox, y - oy) < (og.r + 16) * sf) {
+                  og.removed = true; hitOrgan = true;
+                  playTone(340 + Math.random() * 140, 0.09, 'sine', 0.13, 180);
+                  spawnBurst(ox, oy, '#f28482', 8);
+                  addFloatText(ox, oy - 18, '清除 ' + og.label, '#fefae0');
                 }
               }
             }
-            if (removedAny) {
+            if (hitOrgan) {
               var leftO = 0;
               for (var o2 = 0; o2 < organs.length; o2++) if (!organs[o2].removed) leftO++;
               if (leftO === 0) {
                 prepStep = 2;
                 progressPill.textContent = '步驟 3 / 4';
-                hintBanner.textContent = '✨ 左右來回刮除魚鱗（共 ' + currentFish.scales + ' 片）';
+                hintBanner.textContent = '✨ 左右刮除魚鱗（共 ' + currentPrep.scales + ' 片）';
                 playTone(660, 0.14, 'triangle');
               }
             }
           } else if (prepStep === 3) {
             saltShakes += 1;
-            playTone(1050 + Math.random() * 350, 0.07, 'sine', 0.1);
+            playTone(1050 + Math.random() * 320, 0.07, 'sine', 0.1);
             for (var i = 0; i < 9; i++) {
-              saltDots.push({ x: cx + (Math.random() - 0.5) * 190 * fs, y: cy + (Math.random() - 0.5) * 65 * fs });
+              saltDots.push({ x: cx + (Math.random() - 0.5) * 190 * sf, y: cy + (Math.random() - 0.5) * 65 * sf });
             }
-            if (saltShakes >= currentFish.salt) {
+            if (saltShakes >= currentPrep.salt) {
               playSuccessFanfare();
-              spawnBurst(cx, cy, '#ffffff', 20);
-              if (prepLevel < 3) {
-                var nextP = prepLevel + 1;
+              spawnBurst(cx, cy, '#ffffff', 18);
+              if (prepLevel < 2) {
                 showStageClear(
-                  currentFish.name + ' 處理完成！',
-                  '🧂 太俐落了！下一隻是更難處理的 <b>' + fishSpecies[nextP - 1].name + '</b>，準備好了嗎？',
-                  '挑戰 ' + fishSpecies[nextP - 1].name,
-                  function() { initPrepStage(nextP); }
+                  currentPrep.name + ' 處理完成！',
+                  '🧂 太俐落了！接著挑戰體型更大的<b>鬼頭刀（男人魚）</b>！',
+                  '處理鬼頭刀',
+                  function() { initPrepStage(2); }
                 );
               } else {
                 showStageClear(
                   '殺魚料理大師！',
-                  '🧂 <b>達悟族的傳統工序：</b><br>劃肚殺魚 → 清理內臟 → 細心去鱗 → 均勻撒海鹽，每一道步驟都充滿對海洋生命的珍惜！準備去曬飛魚囉！',
+                  '🧂 已學會清理魚鰓、魚鰾、肝、膽與胃腸，接著把飛魚拿去陽光下曬乾吧！',
                   '進入第 3 關',
                   function() { initDryStage(1); }
                 );
               }
             } else {
-              hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentFish.salt + '）';
+              hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentPrep.salt + '）';
             }
           }
         } else if (phase === 'dry') {
@@ -584,14 +546,9 @@
             if (Math.hypot(x - b.x, y - b.y) < 52 * sf) {
               playBirdChirp();
               spawnBurst(b.x, b.y, '#ffe599', 12);
-              addFloatText(b.x, b.y - 20, '趕跑囉！', '#fefae0');
+              addFloatText(b.x, b.y - 20, '趕跑！', '#fefae0');
               if (b.carrying) {
-                var rf = b.carrying;
-                rf.stolenBy = null;
-                rf.hung = false;
-                rf.x = rf.homeX;
-                rf.y = rf.homeY;
-                addFloatText(b.x, b.y + 10, '搶回魚乾！', '#b7e4c7');
+                var rf = b.carrying; rf.stolenBy = null; rf.hung = false; rf.x = rf.homeX; rf.y = rf.homeY;
                 updateDryProgress();
               }
               birds.splice(j, 1);
@@ -601,32 +558,26 @@
           for (var k = 0; k < rackFish.length; k++) {
             var f = rackFish[k];
             if (!f.hung && !f.stolenBy && Math.hypot(x - f.x, y - f.y) < 56 * sf) {
-              draggingFish = f;
-              playTone(520, 0.08, 'sine');
-              break;
+              draggingFish = f; playTone(520, 0.08, 'sine'); break;
             }
           }
         }
       }
 
       function handlePointerMove(x, y) {
-        var dx = x - pointerX;
-        pointerX = x; pointerY = y;
-
+        var dx = x - pointerX; pointerX = x; pointerY = y;
         if (phase === 'catch') {
           boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, x));
         } else if (phase === 'prep' && pointerDown) {
           var cx = W / 2, cy = H * 0.5;
-          var fs = sf * currentFish.scale;
           if (prepStep === 0) {
-            if (Math.abs(y - (cy + 14 * fs)) < 54 * fs && Math.abs(x - cx) < 135 * fs) {
-              cutProgress += Math.abs(dx) / (155 * fs);
-              if (Math.random() < 0.28) playScrape();
+            if (Math.abs(y - (cy + 14 * sf)) < 54 * sf && Math.abs(x - cx) < 135 * sf) {
+              cutProgress += Math.abs(dx) / (155 * sf);
+              if (Math.random() < 0.25) playScrape();
               if (cutProgress >= 1) {
-                cutProgress = 1;
-                prepStep = 1;
+                cutProgress = 1; prepStep = 1;
                 progressPill.textContent = '步驟 2 / 4';
-                hintBanner.textContent = '🫧 點擊清理魚肚裡的內臟（' + currentFish.organs + ' 個）';
+                hintBanner.textContent = '🫧 依序點擊清理：鰓、鰾、肝、膽、胃腸';
                 playTone(620, 0.14, 'triangle');
               }
             }
@@ -635,13 +586,10 @@
             for (var i = 0; i < scales.length; i++) {
               var s = scales[i];
               if (!s.removed) {
-                var sx = cx + s.ox * fs, sy = cy + s.oy * fs;
-                if (Math.hypot(x - sx, y - sy) < 38 * fs) {
-                  s.removed = true;
-                  s.vx = (Math.random() - 0.5) * 210;
-                  s.vy = -150 - Math.random() * 90;
-                  hit = true;
-                  spawnBurst(sx, sy, '#e0fbfc', 4);
+                var sx = cx + s.ox * sf, sy = cy + s.oy * sf;
+                if (Math.hypot(x - sx, y - sy) < 38 * sf) {
+                  s.removed = true; s.vx = (Math.random() - 0.5) * 200; s.vy = -140 - Math.random() * 90;
+                  hit = true; spawnBurst(sx, sy, '#e0fbfc', 4);
                 }
               }
             }
@@ -651,7 +599,7 @@
             if (left === 0) {
               prepStep = 3;
               progressPill.textContent = '步驟 4 / 4';
-              hintBanner.textContent = '🧂 點擊魚身均勻撒上海鹽（0 / ' + currentFish.salt + '）';
+              hintBanner.textContent = '🧂 點擊撒海鹽（0 / ' + currentPrep.salt + '）';
               playTone(720, 0.15, 'triangle');
             }
           }
@@ -665,35 +613,22 @@
         if (phase === 'dry' && draggingFish) {
           var rackY = H * 0.36;
           if (Math.abs(draggingFish.y - rackY) < 100 * sf) {
-            draggingFish.hung = true;
-            draggingFish.x = draggingFish.slotX;
-            draggingFish.y = rackY + 46 * sf;
+            draggingFish.hung = true; draggingFish.x = draggingFish.slotX; draggingFish.y = rackY + 46 * sf;
             playTone(680, 0.14, 'triangle');
             spawnBurst(draggingFish.x, draggingFish.y - 18, '#ffe599', 12);
-            addFloatText(draggingFish.x, rackY - 12, '掛好囉！', '#fefae0');
-
             var hungCount = updateDryProgress();
             if (hungCount === dryGoal) {
               setTimeout(function() {
                 playSuccessFanfare();
-                if (dryLevel < 3) {
-                  var nextD = dryLevel + 1;
-                  showStageClear(
-                    '日曬完成！Lv.' + dryLevel + ' 過關',
-                    '☀️ 飛魚乾香噴噴！下一級<b>要掛更多魚，小鳥會飛更快來搶</b>喔！',
-                    '挑戰 Lv.' + nextD,
-                    function() { initDryStage(nextD); }
-                  );
+                if (dryLevel < 2) {
+                  showStageClear('日曬 Lv.1 完成！', '☀️ 接下來一次要曬 <b>5 隻魚乾</b>，小心小鳥俯衝！', '挑戰 Lv.2', function() { initDryStage(2); });
                 } else {
-                  phase = 'end';
-                  hintBanner.style.display = 'none';
-                  endOverlay.classList.remove('hidden');
+                  phase = 'end'; hintBanner.style.display = 'none'; endOverlay.classList.remove('hidden');
                 }
               }, 420);
             }
           } else {
-            draggingFish.x = draggingFish.homeX;
-            draggingFish.y = draggingFish.homeY;
+            draggingFish.x = draggingFish.homeX; draggingFish.y = draggingFish.homeY;
           }
           draggingFish = null;
         }
@@ -702,12 +637,8 @@
       canvas.addEventListener('mousedown', function(e) { handlePointerDown(e.clientX, e.clientY); });
       window.addEventListener('mousemove', function(e) { handlePointerMove(e.clientX, e.clientY); });
       window.addEventListener('mouseup', handlePointerUp);
-      canvas.addEventListener('touchstart', function(e) {
-        if (e.touches.length > 0) handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      canvas.addEventListener('touchmove', function(e) {
-        if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
+      canvas.addEventListener('touchstart', function(e) { if (e.touches.length > 0) handlePointerDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', function(e) { if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener('touchend', handlePointerUp);
 
       function update(dt) {
@@ -716,122 +647,84 @@
         if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
 
         for (var c = 0; c < clouds.length; c++) {
-          clouds[c].x += clouds[c].spd * dt;
-          if (clouds[c].x > 1.25) clouds[c].x = -0.25;
+          clouds[c].x += clouds[c].spd * dt; if (clouds[c].x > 1.25) clouds[c].x = -0.25;
         }
         for (var i = particles.length - 1; i >= 0; i--) {
-          var p = particles[i];
-          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          var p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
           if (p.life <= 0) particles.splice(i, 1);
         }
         for (var j = floatingTexts.length - 1; j >= 0; j--) {
-          var t = floatingTexts[j];
-          t.y -= 48 * dt; t.life -= dt;
+          var t = floatingTexts[j]; t.y -= 48 * dt; t.life -= dt;
           if (t.life <= 0) floatingTexts.splice(j, 1);
         }
-
         if (phase === 'broken') {
           for (var bs = 0; bs < boatShards.length; bs++) {
-            var sh = boatShards[bs];
-            sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 460 * dt; sh.rot += sh.vr * dt;
+            var sh = boatShards[bs]; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 460 * dt; sh.rot += sh.vr * dt;
           }
           return;
         }
 
         if (phase === 'catch') {
-          var dir = 0;
-          if (keys.left) dir -= 1;
-          if (keys.right) dir += 1;
+          var dir = 0; if (keys.left) dir -= 1; if (keys.right) dir += 1;
           boat.x += dir * boat.speed * dt;
           boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, boat.x));
-          boat.tilt = Math.sin(elapsed * 3.0) * 0.04 + dir * 0.05;
+          boat.tilt = Math.sin(elapsed * 3.0) * 0.04 + dir * 0.04;
           if (boat.netTimer > 0) boat.netTimer -= dt;
           if (boat.netCooldown > 0) boat.netCooldown -= dt;
 
           spawnTimer -= dt;
           if (spawnTimer <= 0) {
-            var roll = Math.random();
-            var fType = roll < 0.16 ? 'dolphin' : (roll > 0.82 ? 'gold' : 'normal');
+            var isDolphin = Math.random() < 0.14;
+            var spec = isDolphin ? { id: 'dolphin', name: '海豚', score: 0, r: 28 } : fishCatalog[Math.floor(Math.random() * fishCatalog.length)];
             var fromLeft = Math.random() < 0.5;
             var sx, sy, vx, vy, grav;
-            var spdM = 1 + (catchLevel - 1) * 0.2;
-
+            var spdM = 1 + (catchLevel - 1) * 0.18;
             if (catchLevel === 1) {
-              sx = fromLeft ? -35 : W + 35;
-              sy = SEA_Y + (35 + Math.random() * 25) * sf;
-              vx = (fromLeft ? 1 : -1) * (170 + Math.random() * 60) * sf;
-              vy = -(310 + Math.random() * 60) * sf;
-              grav = 330 * sf;
+              sx = fromLeft ? -40 : W + 40; sy = SEA_Y + 30 * sf;
+              vx = (fromLeft ? 1 : -1) * (165 + Math.random() * 60) * sf;
+              vy = -(310 + Math.random() * 60) * sf; grav = 330 * sf;
             } else {
-              // 由兩側進化到全畫面亂飛
-              var wild = Math.random() < (catchLevel === 2 ? 0.55 : 0.85);
-              if (wild) {
-                sx = W * (0.12 + Math.random() * 0.76);
-                sy = SEA_Y + 38 * sf;
-                vx = (Math.random() - 0.5) * 320 * spdM * sf;
-                vy = -(360 + Math.random() * 90) * spdM * sf;
-                grav = 360 * sf;
-              } else {
-                sx = fromLeft ? -35 : W + 35;
-                sy = SEA_Y + 25 * sf;
-                vx = (fromLeft ? 1 : -1) * (200 + Math.random() * 90) * spdM * sf;
-                vy = -(320 + Math.random() * 80) * sf;
-                grav = 340 * sf;
-              }
+              sx = Math.random() < 0.7 ? W * (0.12 + Math.random() * 0.76) : (fromLeft ? -40 : W + 40);
+              sy = SEA_Y + 36 * sf;
+              vx = (sx < 0 ? 1 : (sx > W ? -1 : (Math.random() - 0.5) * 2)) * (190 + Math.random() * 90) * spdM * sf;
+              vy = -(350 + Math.random() * 80) * spdM * sf; grav = 350 * sf;
             }
-
-            fishes.push({
-              x: sx, y: sy, vx: vx, vy: vy, gravity: grav,
-              r: (fType === 'dolphin' ? 28 : (fType === 'gold' ? 22 : 19)) * sf,
-              wing: Math.random() * 6, type: fType, wobble: Math.random() * 6
-            });
+            fishes.push({ x: sx, y: sy, vx: vx, vy: vy, gravity: grav, r: spec.r * sf, wing: Math.random() * 6, spec: spec });
             playSplash();
-            // 飛魚數量由少到多（間隔隨進度與等級縮短）
-            var ratio = caughtCount / Math.max(1, catchGoal);
-            spawnTimer = Math.max(0.32, (1.15 - catchLevel * 0.18 - ratio * 0.35)) + Math.random() * 0.25;
+            spawnTimer = Math.max(0.4, 1.0 - catchLevel * 0.15) + Math.random() * 0.3;
           }
 
           var netOn = boat.netTimer > 0;
+          var netRadius = (boat.big ? 115 : 88) * sf;
           var netX = boat.x, netY = boat.y - 78 * sf;
           for (var k = fishes.length - 1; k >= 0; k--) {
             var f = fishes[k];
-            f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.gravity * dt; f.wing += dt * 18;
-            if (catchLevel >= 2 && f.type !== 'dolphin') {
-              f.wobble += dt * 6;
-              f.x += Math.sin(f.wobble) * 35 * dt;
-            }
-            if (netOn && Math.hypot(f.x - netX, f.y - netY) < 92 * sf) {
-              if (f.type === 'dolphin') {
-                fishes.splice(k, 1);
-                triggerDolphinPenalty(f.x, f.y);
-                return;
-              } else if (f.type === 'gold') {
-                caughtCount += 2;
-                playCatchChime(true);
-                spawnBurst(f.x, f.y, '#ffe599', 16);
-                addFloatText(f.x, f.y - 16, '金色飛魚 +2!', '#ffe599');
-              } else {
-                caughtCount += 1;
-                playCatchChime(false);
-                spawnBurst(f.x, f.y, '#d8f3dc', 10);
-                addFloatText(f.x, f.y - 16, '+1', '#fefae0');
+            f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.gravity * dt; f.wing += dt * 16;
+            if (netOn && Math.hypot(f.x - netX, f.y - netY) < netRadius) {
+              if (f.spec.id === 'dolphin') {
+                fishes.splice(k, 1); triggerDolphinPenalty(); return;
               }
+              catchScore += f.spec.score;
+              var col = f.spec.score === 3 ? '#ffe599' : (f.spec.score === 2 ? '#b7e4c7' : '#ffffff');
+              playTone(480 + f.spec.score * 130, 0.14, 'triangle', 0.13);
+              spawnBurst(f.x, f.y, col, 12);
+              addFloatText(f.x, f.y - 16, f.spec.name + ' +' + f.spec.score, col);
               fishes.splice(k, 1);
-              progressPill.textContent = '🐟 ' + caughtCount + ' / ' + catchGoal;
-              if (caughtCount >= catchGoal) {
+              progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
+
+              if (catchScore >= catchGoal) {
                 playSuccessFanfare();
-                if (catchLevel < 3) {
-                  var nextC = catchLevel + 1;
+                if (catchLevel === 1) {
                   showStageClear(
-                    '捕魚 Lv.' + catchLevel + ' 過關！',
-                    '🚣 太厲害了！下一級 <b>Lv.' + nextC + '</b> 飛魚數量更多、還會<b>四處亂飛</b>，千萬避開黑色海豚！',
-                    '挑戰 Lv.' + nextC,
-                    function() { startCatchStage(nextC); }
+                    '🎉 滿 10 分！換大艘拼板舟！',
+                    '🚣 <b>跳級獎勵：</b>你已掌握男人魚(+3)、女人魚(+2)、老人魚(+1)！<br>現在換上<b>大艘拼板舟</b>，漁網範圍變得更大，繼續挑戰 Lv.2（目標 22 分）！',
+                    '搭上大船出發！',
+                    function() { startCatchStage(2); }
                   );
                 } else {
                   showStageClear(
-                    '捕魚滿載而歸！',
-                    '🚣 <b>達悟族的海洋智慧：</b><br>只抓足夠吃的飛魚、絕不傷害黑色海豚，讓大海能永續生生不息。接下來回岸邊殺魚處理囉！',
+                    '滿載而歸！',
+                    '🐟 <b>達悟族的魚類分配智慧：</b><br>男人魚（鬼頭刀、石斑）、女人魚（飛魚、白毛）、老人魚（蝴蝶魚、角蝶），各有所屬。接著來寫實殺魚清理內臟囉！',
                     '進入第 2 關',
                     function() { initPrepStage(1); }
                   );
@@ -845,10 +738,7 @@
         } else if (phase === 'prep') {
           for (var m = 0; m < scales.length; m++) {
             var s = scales[m];
-            if (s.removed && s.life > 0) {
-              s.ox += s.vx * dt * 0.55; s.oy += s.vy * dt * 0.55;
-              s.vy += 280 * dt; s.life -= dt * 1.3;
-            }
+            if (s.removed && s.life > 0) { s.ox += s.vx * dt * 0.55; s.oy += s.vy * dt * 0.55; s.vy += 280 * dt; s.life -= dt * 1.3; }
           }
         } else if (phase === 'dry') {
           birdTimer -= dt;
@@ -856,171 +746,227 @@
             var bLeft = Math.random() < 0.5;
             var target = null;
             for (var rfIdx = 0; rfIdx < rackFish.length; rfIdx++) {
-              if (rackFish[rfIdx].hung && !rackFish[rfIdx].stolenBy) {
-                target = rackFish[rfIdx]; break;
-              }
+              if (rackFish[rfIdx].hung && !rackFish[rfIdx].stolenBy) { target = rackFish[rfIdx]; break; }
             }
             birds.push({
-              x: bLeft ? -35 : W + 35,
-              y: H * 0.16 + Math.random() * 60,
-              vx: (bLeft ? 1 : -1) * ((75 + dryLevel * 22) + Math.random() * 25),
-              vy: 0,
-              wing: Math.random() * 6,
-              target: target,
-              carrying: null
+              x: bLeft ? -35 : W + 35, y: H * 0.16 + Math.random() * 60,
+              vx: (bLeft ? 1 : -1) * (80 + dryLevel * 22), vy: 0,
+              wing: Math.random() * 6, target: target, carrying: null
             });
-            birdTimer = Math.max(1.3, 2.8 - dryLevel * 0.4);
+            birdTimer = Math.max(1.3, 2.7 - dryLevel * 0.45);
           }
-
           for (var n = birds.length - 1; n >= 0; n--) {
-            var b = birds[n];
-            b.wing += dt * 14;
+            var b = birds[n]; b.wing += dt * 14;
             if (b.target && !b.carrying && b.target.hung && !b.target.stolenBy) {
-              var dx = b.target.x - b.x;
-              var dy = b.target.y - b.y;
-              var dist = Math.hypot(dx, dy);
+              var dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy);
               var sp = (95 + dryLevel * 25) * sf;
-              if (dist > 14) {
-                b.x += (dx / dist) * sp * dt;
-                b.y += (dy / dist) * sp * dt;
-              } else {
-                b.carrying = b.target;
-                b.target.stolenBy = b;
-                b.vx = (b.x > W / 2 ? 1 : -1) * sp * 1.25;
-                b.vy = -65 * sf;
-                playBirdChirp();
-                addFloatText(b.x, b.y - 20, '啊！被叼走了！', '#ffccd5');
+              if (dist > 14) { b.x += (dx / dist) * sp * dt; b.y += (dy / dist) * sp * dt; }
+              else {
+                b.carrying = b.target; b.target.stolenBy = b;
+                b.vx = (b.x > W / 2 ? 1 : -1) * sp * 1.25; b.vy = -65 * sf;
+                playBirdChirp(); addFloatText(b.x, b.y - 20, '啊！被叼走了！', '#ffccd5');
               }
-            } else {
-              b.x += b.vx * dt; b.y += b.vy * dt;
-            }
-            if (b.carrying) {
-              b.carrying.x = b.x;
-              b.carrying.y = b.y + 18 * sf;
-            }
+            } else { b.x += b.vx * dt; b.y += b.vy * dt; }
+            if (b.carrying) { b.carrying.x = b.x; b.carrying.y = b.y + 18 * sf; }
             if (b.x < -70 || b.x > W + 70 || b.y < -70) {
-              if (b.carrying) {
-                var lost = b.carrying;
-                lost.stolenBy = null;
-                lost.hung = false;
-                lost.x = lost.homeX;
-                lost.y = lost.homeY;
-                updateDryProgress();
-              }
+              if (b.carrying) { var lost = b.carrying; lost.stolenBy = null; lost.hung = false; lost.x = lost.homeX; lost.y = lost.homeY; updateDryProgress(); }
               birds.splice(n, 1);
             }
           }
         }
       }
 
-      // ===== 吉卜力風繪圖函式 =====
-      function fillRoundRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+      // ===== 手繪真實魚類繪圖（參考附圖） =====
+      function drawRealisticFish(id, r, wing) {
+        var ink = '#2b241f';
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+        if (id === 'dolphin') {
+          ctx.fillStyle = '#1d1e26';
+          ctx.beginPath(); ctx.moveTo(-4, -r * 0.32); ctx.quadraticCurveTo(-14, -r * 0.95, -20, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.4, -r * 0.45); ctx.lineTo(-r * 1.25, 0); ctx.lineTo(-r * 1.4, r * 0.45); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(r * 0.95, 2, r * 0.32, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.55, -2, 2.8, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'flying') {
+          // 飛魚：參考附圖銀灰藍身＋超大翅膀胸鰭＋深黑背與分叉尾
+          ctx.fillStyle = '#1f2d2e';
+          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.38, -r * 0.42); ctx.lineTo(-r * 1.15, 0); ctx.lineTo(-r * 1.42, r * 0.46); ctx.closePath(); ctx.fill();
+          var g = ctx.createLinearGradient(0, -r * 0.4, 0, r * 0.4);
+          g.addColorStop(0, '#1f2d2e'); g.addColorStop(0.45, '#8fa6a6'); g.addColorStop(1, '#d8e3e3');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 長翅膀胸鰭
+          var wf = Math.sin(wing || 0) * 4;
+          ctx.fillStyle = 'rgba(155, 178, 178, 0.85)';
+          ctx.beginPath(); ctx.moveTo(r * 0.25, -2); ctx.lineTo(-r * 0.95, -r * 1.15 + wf); ctx.lineTo(-r * 0.35, -r * 0.18); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.65, -2, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.67, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'mahi') {
+          // 鬼頭刀：高聳方額頭＋長藍黑背鰭＋黃藍銀漸層長身
+          ctx.fillStyle = '#1d3557';
+          ctx.beginPath(); ctx.moveTo(r * 0.65, -r * 0.42); ctx.lineTo(-r * 0.8, -r * 0.26); ctx.lineTo(-r * 0.8, -r * 0.08); ctx.lineTo(r * 0.65, -r * 0.18); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(-r * 1.45, -r * 0.48); ctx.lineTo(-r * 1.2, 0); ctx.lineTo(-r * 1.45, r * 0.48); ctx.closePath(); ctx.fill();
+          var mg = ctx.createLinearGradient(0, -r * 0.4, 0, r * 0.4);
+          mg.addColorStop(0, '#3a5a78'); mg.addColorStop(0.55, '#c9c37a'); mg.addColorStop(1, '#e8e8df');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.moveTo(r * 1.1, -r * 0.05); ctx.quadraticCurveTo(r * 0.95, -r * 0.48, r * 0.55, -r * 0.36);
+          ctx.lineTo(-r * 1.0, -r * 0.08); ctx.lineTo(-r * 1.0, r * 0.12);
+          ctx.quadraticCurveTo(r * 0.3, r * 0.42, r * 1.1, r * 0.12); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.08, 2.5, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'grouper') {
+          // 石斑：寬厚深褐身＋密集黑斑＋圓尾＋棘背鰭
+          ctx.fillStyle = '#4a463d';
+          ctx.beginPath(); ctx.arc(-r * 0.95, 0, r * 0.42, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.4);
+          for (var sp = 0; sp < 6; sp++) { ctx.lineTo(r * (0.2 - sp * 0.18), -r * 0.62); ctx.lineTo(r * (0.1 - sp * 0.18), -r * 0.38); }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#6b6557';
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.0, r * 0.46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1f1d18';
+          var spots = [[-0.5,-0.1],[-0.2,0.1],[0.1,-0.2],[0.35,0.05],[-0.3,0.22],[0.55,-0.12],[0.0,0.15]];
+          for (var si = 0; si < spots.length; si++) { ctx.beginPath(); ctx.arc(spots[si][0]*r, spots[si][1]*r, 2.3, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 1.5, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'chub') {
+          // 白毛：圓厚銀灰身＋淡黃細橫紋＋分叉尾
+          ctx.fillStyle = '#5c6666';
+          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.32, -r * 0.46); ctx.lineTo(-r * 1.12, 0); ctx.lineTo(-r * 1.32, r * 0.46); ctx.closePath(); ctx.fill();
+          var cg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5);
+          cg.addColorStop(0, '#5c6666'); cg.addColorStop(0.5, '#c2c9c9'); cg.addColorStop(1, '#eef2f2');
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.08, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'butterfly') {
+          // 蝴蝶魚：黃白圓盤＋黑色眼帶
+          ctx.fillStyle = '#f4d35e';
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2b241f'; ctx.fillRect(r * 0.25, -r * 0.55, r * 0.2, r * 1.1);
+          ctx.beginPath(); ctx.moveTo(r * 0.65, -3); ctx.lineTo(r * 0.98, 2); ctx.lineTo(r * 0.65, 6); ctx.closePath(); ctx.fill();
+        } else {
+          // 角蝶：黑白黃＋長背鰭
+          ctx.fillStyle = '#fcf6e8';
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.25, -r * 0.65, r * 0.26, r * 1.3);
+          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.15, -r * 0.58, r * 0.22, r * 1.16);
+          ctx.strokeStyle = '#fcf6e8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.quadraticCurveTo(-r * 0.5, -r * 1.3, -r * 1.1, -r * 1.1); ctx.stroke();
+        }
+      }
+
+      // ===== 寫實魚內臟繪製（參考附圖） =====
+      function drawRealisticOrgans() {
+        for (var i = 0; i < organs.length; i++) {
+          var og = organs[i]; if (og.removed) continue;
+          ctx.save(); ctx.translate(og.ox, og.oy);
+          if (og.key === 'gill') {
+            // 扇形鮮紅褐色魚鰓
+            ctx.fillStyle = '#a4303f'; ctx.strokeStyle = '#5e141f'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(0, 0, 20, -Math.PI * 0.4, Math.PI * 0.45); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#d96b77';
+            for (var g = -10; g <= 10; g += 4) { ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(14, g); ctx.stroke(); }
+          } else if (og.key === 'swim') {
+            // 粉白長橢圓魚鰾
+            var sg = ctx.createLinearGradient(0, -10, 0, 10);
+            sg.addColorStop(0, '#f4acb7'); sg.addColorStop(0.5, '#ffe5ec'); sg.addColorStop(1, '#d88c9a');
+            ctx.fillStyle = sg; ctx.strokeStyle = '#8d5b64'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.ellipse(0, 0, 40, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else if (og.key === 'liver') {
+            // 深暗紅肝臟
+            ctx.fillStyle = '#641220'; ctx.strokeStyle = '#3d0b14'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.ellipse(0, 0, 19, 11, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else if (og.key === 'gall') {
+            // 藍綠小膽囊
+            ctx.fillStyle = '#005f73'; ctx.strokeStyle = '#003049'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            // 乳黃彎曲胃與腸道
+            ctx.fillStyle = '#e9c46a'; ctx.strokeStyle = '#8c6d23'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-22, -4); ctx.quadraticCurveTo(0, 18, 22, 4);
+            ctx.quadraticCurveTo(28, -8, 12, -10); ctx.quadraticCurveTo(-4, 4, -22, -4);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+          // 小標籤
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
+          ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+          ctx.strokeText(og.label, 0, -14); ctx.fillText(og.label, 0, -14);
+          ctx.restore();
+        }
+      }
+
+      function drawPaperTexture() {
+        ctx.fillStyle = 'rgba(255, 248, 232, 0.08)';
+        for (var i = 0; i < 45; i++) {
+          var rx = ((i * 97) % W), ry = ((i * 151) % H);
+          ctx.fillRect(rx, ry, 2, 2);
+        }
       }
 
       function drawGhibliClouds() {
         for (var i = 0; i < clouds.length; i++) {
-          var c = clouds[i];
-          var cx = c.x * W, cy = c.y * SEA_Y, s = c.s * sf;
-          ctx.fillStyle = '#fff9ec';
+          var c = clouds[i], cx = c.x * W, cy = c.y * SEA_Y, s = c.s * sf;
+          ctx.fillStyle = '#fcf6e8'; ctx.strokeStyle = 'rgba(70, 90, 100, 0.2)'; ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
           ctx.arc(cx + 22 * s, cy - 12 * s, 30 * s, 0, Math.PI * 2);
           ctx.arc(cx + 48 * s, cy - 4 * s, 24 * s, 0, Math.PI * 2);
-          ctx.arc(cx + 68 * s, cy + 4 * s, 18 * s, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(220, 238, 245, 0.55)';
-          ctx.beginPath();
-          ctx.ellipse(cx + 34 * s, cy + 12 * s, 44 * s, 8 * s, 0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
       function drawBoatEye(cx, cy, r) {
         ctx.save(); ctx.translate(cx, cy);
-        ctx.fillStyle = '#3a2e25'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fefae0'; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fcf6e8'; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
         for (var i = 0; i < 8; i++) {
           var a = (Math.PI * 2 * i) / 8;
-          ctx.fillStyle = i % 2 === 0 ? '#bc4749' : '#3a2e25';
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35);
+          ctx.fillStyle = i % 2 === 0 ? '#b83b3b' : '#2b241f';
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35);
           ctx.lineTo(Math.cos(a - 0.22) * r * 0.72, Math.sin(a - 0.22) * r * 0.72);
           ctx.lineTo(Math.cos(a + 0.22) * r * 0.72, Math.sin(a + 0.22) * r * 0.72);
           ctx.closePath(); ctx.fill();
         }
-        ctx.fillStyle = '#3a2e25'; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
       function drawFishingNet(isSwing) {
         ctx.save();
-        var r = isSwing ? 78 : 44;
-        var ny = isSwing ? -84 : -68;
-        ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        var r = (isSwing ? 78 : 44) * (boat.big ? 1.28 : 1.0);
+        var ny = isSwing ? -86 : -70;
+        ctx.strokeStyle = '#c89666'; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(18, -50); ctx.lineTo(0, ny + r * 0.65); ctx.stroke();
-        ctx.fillStyle = isSwing ? 'rgba(254, 250, 224, 0.42)' : 'rgba(254, 250, 224, 0.22)';
-        ctx.strokeStyle = isSwing ? '#ffe599' : '#fff3d1';
-        ctx.lineWidth = isSwing ? 4.5 : 2.5;
+        ctx.fillStyle = isSwing ? 'rgba(252, 246, 232, 0.4)' : 'rgba(252, 246, 232, 0.2)';
+        ctx.strokeStyle = isSwing ? '#ffe599' : '#fcf6e8';
+        ctx.lineWidth = isSwing ? 4 : 2.5;
         ctx.beginPath(); ctx.arc(0, ny, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.save(); ctx.clip();
-        ctx.strokeStyle = isSwing ? 'rgba(255, 229, 153, 0.75)' : 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = 1.6;
-        var step = isSwing ? 18 : 14;
-        for (var x = -r; x <= r; x += step) {
-          ctx.beginPath(); ctx.moveTo(x, ny - r); ctx.lineTo(x, ny + r); ctx.stroke();
-        }
-        for (var y = ny - r; y <= ny + r; y += step) {
-          ctx.beginPath(); ctx.moveTo(-r, y); ctx.lineTo(r, y); ctx.stroke();
-        }
+        ctx.strokeStyle = isSwing ? 'rgba(255, 229, 153, 0.75)' : 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 1.5;
+        for (var x = -r; x <= r; x += 18) { ctx.beginPath(); ctx.moveTo(x, ny - r); ctx.lineTo(x, ny + r); ctx.stroke(); }
+        for (var y = ny - r; y <= ny + r; y += 18) { ctx.beginPath(); ctx.moveTo(-r, y); ctx.lineTo(r, y); ctx.stroke(); }
         ctx.restore();
         ctx.restore();
       }
 
       function drawCatchScene() {
         var sky = ctx.createLinearGradient(0, 0, 0, SEA_Y);
-        sky.addColorStop(0, '#5aa9e6');
-        sky.addColorStop(0.6, '#b8e0f6');
-        sky.addColorStop(1, '#ffe5d9');
+        sky.addColorStop(0, '#629cc4'); sky.addColorStop(0.65, '#c6dfec'); sky.addColorStop(1, '#f7e5d2');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SEA_Y);
-
-        // 溫暖太陽
-        var sx = W * 0.78, sy = SEA_Y * 0.34;
-        var sg = ctx.createRadialGradient(sx, sy, 10, sx, sy, 90 * sf);
-        sg.addColorStop(0, 'rgba(255, 248, 196, 0.95)');
-        sg.addColorStop(0.5, 'rgba(255, 232, 163, 0.35)');
-        sg.addColorStop(1, 'rgba(255, 232, 163, 0)');
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 90 * sf, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 28 * sf, 0, Math.PI * 2); ctx.fill();
-
+        ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(W * 0.78, SEA_Y * 0.34, 28 * sf, 0, Math.PI * 2); ctx.fill();
         drawGhibliClouds();
 
-        // 吉卜力風層疊翠綠山巒
-        ctx.fillStyle = '#52b788';
-        ctx.beginPath(); ctx.moveTo(0, SEA_Y);
-        ctx.quadraticCurveTo(W * 0.25, SEA_Y - 102 * sf, W * 0.62, SEA_Y);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#40916c';
-        ctx.beginPath(); ctx.moveTo(W * 0.36, SEA_Y);
-        ctx.quadraticCurveTo(W * 0.72, SEA_Y - 76 * sf, W, SEA_Y);
-        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#5c9d7e';
+        ctx.beginPath(); ctx.moveTo(0, SEA_Y); ctx.quadraticCurveTo(W * 0.25, SEA_Y - 102 * sf, W * 0.62, SEA_Y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#477e66';
+        ctx.beginPath(); ctx.moveTo(W * 0.36, SEA_Y); ctx.quadraticCurveTo(W * 0.72, SEA_Y - 76 * sf, W, SEA_Y); ctx.closePath(); ctx.fill();
 
         var sea = ctx.createLinearGradient(0, SEA_Y, 0, H);
-        sea.addColorStop(0, '#48cae4');
-        sea.addColorStop(0.5, '#0096c7');
-        sea.addColorStop(1, '#023e8a');
+        sea.addColorStop(0, '#50a6c2'); sea.addColorStop(1, '#1d4e6e');
         ctx.fillStyle = sea; ctx.fillRect(0, SEA_Y, W, H - SEA_Y);
 
-        ctx.strokeStyle = 'rgba(255, 250, 240, 0.35)'; ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(252, 246, 232, 0.32)'; ctx.lineWidth = 3;
         for (var w = 0; w < 3; w++) {
           ctx.beginPath();
           var wy = SEA_Y + 26 * sf + w * 46 * sf;
@@ -1031,87 +977,41 @@
           ctx.stroke();
         }
 
-        // 飛魚與黑色海豚
         for (var i = 0; i < fishes.length; i++) {
           var f = fishes[i];
           ctx.save(); ctx.translate(f.x, f.y);
           ctx.rotate(Math.atan2(f.vy, f.vx));
-          if (f.type === 'dolphin') {
-            // 可愛流線黑色海豚
-            ctx.fillStyle = '#1b1b24';
-            ctx.strokeStyle = '#09090d';
-            ctx.lineWidth = 2;
-            // 背鰭
-            ctx.beginPath();
-            ctx.moveTo(-4, -f.r * 0.32);
-            ctx.quadraticCurveTo(-14, -f.r * 0.95, -20, -f.r * 0.28);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            // 尾鰭
-            ctx.beginPath();
-            ctx.moveTo(-f.r * 0.9, 0);
-            ctx.lineTo(-f.r * 1.4, -f.r * 0.45);
-            ctx.lineTo(-f.r * 1.25, 0);
-            ctx.lineTo(-f.r * 1.4, f.r * 0.45);
-            ctx.closePath(); ctx.fill();
-            // 身體
-            ctx.beginPath();
-            ctx.ellipse(0, 0, f.r * 1.05, f.r * 0.42, 0, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-            // 嘴吻
-            ctx.beginPath();
-            ctx.ellipse(f.r * 0.95, 2, f.r * 0.32, f.r * 0.14, 0, 0, Math.PI * 2);
-            ctx.fill();
-            // 反光與可愛圓眼
-            ctx.fillStyle = 'rgba(255,255,255,0.22)';
-            ctx.beginPath(); ctx.ellipse(-2, -f.r * 0.16, f.r * 0.55, f.r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(f.r * 0.55, -2, 3, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#111111';
-            ctx.beginPath(); ctx.arc(f.r * 0.58, -2, 1.5, 0, Math.PI * 2); ctx.fill();
-          } else {
-            var wf = Math.sin(f.wing) * 5;
-            ctx.fillStyle = f.type === 'gold' ? '#fff3b0' : '#eef9ff';
-            ctx.strokeStyle = f.type === 'gold' ? '#bc6c25' : '#264653';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.moveTo(2, -3);
-            ctx.quadraticCurveTo(-f.r * 0.5, -f.r * 1.25 + wf, -f.r, -f.r * 0.85 + wf);
-            ctx.lineTo(-f.r * 0.4, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = f.type === 'gold' ? '#ffd60a' : '#a8dadc';
-            ctx.beginPath(); ctx.ellipse(0, 0, f.r, f.r * 0.46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#264653'; ctx.beginPath(); ctx.arc(f.r * 0.5, -2, 2.4, 0, Math.PI * 2); ctx.fill();
-          }
+          drawRealisticFish(f.spec.id, f.r, f.wing);
           ctx.restore();
         }
 
-        // 拼板舟或碎船木片
         if (boat.broken) {
           for (var bs = 0; bs < boatShards.length; bs++) {
             var sh = boatShards[bs];
             ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
-            ctx.fillStyle = sh.c; ctx.strokeStyle = '#3a2e25'; ctx.lineWidth = 2;
-            ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
-            ctx.strokeRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
+            ctx.fillStyle = sh.c; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2;
+            ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h); ctx.strokeRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
             ctx.restore();
           }
         } else {
-          ctx.save(); ctx.translate(boat.x, boat.y); ctx.scale(sf, sf); ctx.rotate(boat.tilt);
+          var bScale = sf * (boat.big ? 1.24 : 1.0);
+          ctx.save(); ctx.translate(boat.x, boat.y); ctx.scale(bScale, bScale); ctx.rotate(boat.tilt);
           drawFishingNet(boat.netTimer > 0);
-          ctx.fillStyle = '#d4a373';
-          ctx.fillRect(-10, -40, 7, 22); ctx.fillRect(3, -40, 7, 22);
-          ctx.fillStyle = '#fefae0'; ctx.fillRect(-12, -46, 24, 10);
+          ctx.fillStyle = '#d4a373'; ctx.fillRect(-10, -40, 7, 22); ctx.fillRect(3, -40, 7, 22);
+          ctx.fillStyle = '#fcf6e8'; ctx.fillRect(-12, -46, 24, 10);
           ctx.fillStyle = '#d4a373'; ctx.fillRect(-13, -74, 26, 28);
-          ctx.fillStyle = '#3a2e25'; ctx.fillRect(-13, -72, 7, 22); ctx.fillRect(6, -72, 7, 22);
+          ctx.fillStyle = '#2b241f'; ctx.fillRect(-13, -72, 7, 22); ctx.fillRect(6, -72, 7, 22);
           ctx.fillStyle = '#d4a373'; ctx.beginPath(); ctx.arc(0, -88, 13, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#3a2e25'; ctx.beginPath(); ctx.arc(0, -91, 13, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(0, -91, 13, Math.PI, Math.PI * 2); ctx.fill();
 
           ctx.beginPath();
           ctx.moveTo(-84, -34); ctx.quadraticCurveTo(-72, 10, -46, 22); ctx.lineTo(46, 22);
           ctx.quadraticCurveTo(72, 10, 84, -34); ctx.quadraticCurveTo(64, -2, 46, -6);
           ctx.lineTo(-46, -6); ctx.quadraticCurveTo(-64, -2, -84, -34); ctx.closePath();
-          ctx.fillStyle = '#fefae0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2e25'; ctx.stroke();
+          ctx.fillStyle = '#fcf6e8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#2b241f'; ctx.stroke();
           ctx.save(); ctx.clip();
-          ctx.fillStyle = '#bc4749'; ctx.fillRect(-90, 4, 180, 12);
-          ctx.fillStyle = '#3a2e25'; ctx.fillRect(-90, 14, 180, 14);
+          ctx.fillStyle = '#b83b3b'; ctx.fillRect(-90, 4, 180, 12);
+          ctx.fillStyle = '#2b241f'; ctx.fillRect(-90, 14, 180, 14);
           ctx.restore();
           drawBoatEye(-58, -8, 12); drawBoatEye(58, -8, 12);
           ctx.restore();
@@ -1119,114 +1019,89 @@
       }
 
       function drawPrepScene() {
-        ctx.fillStyle = '#6f4e37'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#684e3b'; ctx.fillRect(0, 0, W, H);
         var bw = Math.min(W * 0.92, 470), bh = 260 * sf;
-        ctx.fillStyle = '#e6ccb2'; ctx.strokeStyle = '#5c3d2e'; ctx.lineWidth = 10;
-        fillRoundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, 26);
+        ctx.fillStyle = '#e6ccb2'; ctx.strokeStyle = '#4a3525'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, 22); ctx.fill(); ctx.stroke();
 
-        var fs = sf * currentFish.scale;
-        ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(fs, fs);
-        ctx.fillStyle = currentFish.fin; ctx.strokeStyle = currentFish.stroke; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-165, -36); ctx.lineTo(-150, 0); ctx.lineTo(-165, 36); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = currentFish.body;
+        ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sf, sf);
+        // 魚體背景
+        ctx.fillStyle = '#8fa6a6'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-165, -36); ctx.lineTo(-150, 0); ctx.lineTo(-165, 36); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = currentPrep.id === 'mahi' ? '#c9c37a' : '#a9bcbc';
         ctx.beginPath(); ctx.ellipse(0, 0, 130, 56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = currentFish.belly;
+        ctx.fillStyle = '#eef2f2';
         ctx.beginPath(); ctx.ellipse(0, 22, 108, 28, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#3a2e25'; ctx.beginPath(); ctx.arc(82, -12, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(85, -15, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(92, -12, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(95, -15, 3, 0, Math.PI * 2); ctx.fill();
 
-        // 劃肚紅虛線 / 切口
         if (prepStep === 0) {
-          ctx.setLineDash([8, 8]); ctx.strokeStyle = '#bc4749'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(-85, 16); ctx.lineTo(70, 16); ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.setLineDash([8, 8]); ctx.strokeStyle = '#b83b3b'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-88, 16); ctx.lineTo(74, 16); ctx.stroke(); ctx.setLineDash([]);
         }
         if (cutProgress > 0) {
-          ctx.strokeStyle = '#780000'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-85, 16); ctx.lineTo(-85 + cutProgress * 155, 16); ctx.stroke();
+          // 剖開後的腹腔暗底
+          ctx.fillStyle = '#4a1d24';
+          ctx.beginPath(); ctx.ellipse(-10, 12, 85 * cutProgress, 34 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
         }
-
-        // 內臟（步驟 1 顯示並可點擊移除）
         if (prepStep === 1) {
-          for (var o = 0; o < organs.length; o++) {
-            var og = organs[o];
-            if (og.removed) continue;
-            ctx.fillStyle = og.color; ctx.strokeStyle = '#3a2e25'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(og.ox, og.oy, og.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          }
+          drawRealisticOrgans();
         }
-
-        // 魚鱗（步驟 0~2 顯示）
         for (var i = 0; i < scales.length; i++) {
-          var s = scales[i];
-          if (s.life <= 0) continue;
+          var s = scales[i]; if (s.life <= 0) continue;
           ctx.save(); ctx.globalAlpha = Math.max(0, s.life);
-          ctx.fillStyle = '#e0fbfc'; ctx.strokeStyle = '#457b9d'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(s.ox, s.oy, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0fbfc'; ctx.strokeStyle = '#457b9d'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(s.ox, s.oy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
         ctx.restore();
 
         ctx.fillStyle = '#ffffff';
         for (var j = 0; j < saltDots.length; j++) {
-          var d = saltDots[j];
-          ctx.beginPath(); ctx.arc(d.x, d.y, 4 * sf, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(saltDots[j].x, saltDots[j].y, 4 * sf, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       function drawDryScene() {
         var sky = ctx.createLinearGradient(0, 0, 0, H * 0.65);
-        sky.addColorStop(0, '#5aa9e6'); sky.addColorStop(1, '#ffe5d9');
+        sky.addColorStop(0, '#629cc4'); sky.addColorStop(1, '#f7e5d2');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#e9d8a6'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
-
-        ctx.fillStyle = '#fff3b0';
-        ctx.beginPath(); ctx.arc(W * 0.8, H * 0.18, 34 * sf, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dfcfb0'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+        ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.18, 34 * sf, 0, Math.PI * 2); ctx.fill();
         drawGhibliClouds();
 
         var rackY = H * 0.36;
-        ctx.strokeStyle = '#6f4e37'; ctx.lineWidth = 12 * sf; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#684e3b'; ctx.lineWidth = 12 * sf; ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(W * 0.1, H * 0.66); ctx.lineTo(W * 0.14, rackY - 12);
         ctx.moveTo(W * 0.9, H * 0.66); ctx.lineTo(W * 0.86, rackY - 12);
-        ctx.moveTo(W * 0.08, rackY); ctx.lineTo(W * 0.92, rackY);
-        ctx.stroke();
+        ctx.moveTo(W * 0.08, rackY); ctx.lineTo(W * 0.92, rackY); ctx.stroke();
 
         for (var i = 0; i < rackFish.length; i++) {
           var f = rackFish[i];
           if (!f.hung) {
             ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(f.slotX, rackY + 38 * sf, 20 * sf, 0, Math.PI * 2); ctx.stroke();
-            ctx.setLineDash([]);
+            ctx.beginPath(); ctx.arc(f.slotX, rackY + 38 * sf, 20 * sf, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
           }
         }
-
         for (var j = 0; j < rackFish.length; j++) {
           var rf = rackFish[j];
           ctx.save(); ctx.translate(rf.x, rf.y);
           if (rf.hung || rf.stolenBy) ctx.rotate(Math.PI / 2);
-          ctx.scale(sf * 0.9, sf * 0.9);
-          ctx.fillStyle = '#a8dadc'; ctx.strokeStyle = '#264653'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.ellipse(0, 0, 42, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#264653'; ctx.beginPath(); ctx.arc(24, -4, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.scale(sf * 0.95, sf * 0.95);
+          drawRealisticFish('flying', 32, 0);
           ctx.restore();
         }
-
-        // 吉卜力風圓滾滾偷吃小鳥
         for (var k = 0; k < birds.length; k++) {
           var b = birds[k];
           ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sf, sf);
           var wy = Math.sin(b.wing) * 9;
-          ctx.fillStyle = '#8d5b4c'; ctx.strokeStyle = '#3a2e25'; ctx.lineWidth = 2.5;
+          ctx.fillStyle = '#8d5b4c'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(-6, -2); ctx.quadraticCurveTo(-22, -14 + wy, -28, wy);
-          ctx.moveTo(6, -2); ctx.quadraticCurveTo(22, -14 + wy, 28, wy);
-          ctx.stroke();
-          ctx.fillStyle = '#f4a261';
-          ctx.beginPath(); ctx.moveTo(15, -2); ctx.lineTo(24, 2); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(9, -3, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-6, -2); ctx.quadraticCurveTo(-22, -14 + wy, -28, wy);
+          ctx.moveTo(6, -2); ctx.quadraticCurveTo(22, -14 + wy, 28, wy); ctx.stroke();
+          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.moveTo(15, -2); ctx.lineTo(24, 2); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(9, -3, 3.5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(10, -3, 1.8, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
@@ -1238,28 +1113,21 @@
         if (phase === 'catch' || phase === 'start' || phase === 'pause' || phase === 'broken') drawCatchScene();
         else if (phase === 'prep') drawPrepScene();
         else if (phase === 'dry' || phase === 'end') drawDryScene();
+        drawPaperTexture();
         ctx.restore();
 
         if (flashAlpha > 0) {
-          ctx.fillStyle = 'rgba(255, 255, 255, ' + flashAlpha + ')';
-          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = 'rgba(255,255,255,' + flashAlpha + ')'; ctx.fillRect(0, 0, W, H);
         }
-
         for (var i = 0; i < particles.length; i++) {
-          var p = particles[i];
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          var p = particles[i]; ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-
-        ctx.textAlign = 'center';
-        ctx.font = 'bold ' + Math.round(20 * sf) + 'px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.round(19 * sf) + 'px "Noto Sans TC", sans-serif';
         for (var j = 0; j < floatingTexts.length; j++) {
-          var t = floatingTexts[j];
-          ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
-          ctx.strokeStyle = '#3a2e25'; ctx.lineWidth = 4;
-          ctx.strokeText(t.text, t.x, t.y);
+          var t = floatingTexts[j]; ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+          ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 4; ctx.strokeText(t.text, t.x, t.y);
           ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
         }
         ctx.globalAlpha = 1;
@@ -1268,10 +1136,7 @@
       function loop(ts) {
         if (!lastTime) lastTime = ts;
         var dt = Math.min(0.05, (ts - lastTime) / 1000);
-        lastTime = ts;
-        update(dt);
-        render();
-        requestAnimationFrame(loop);
+        lastTime = ts; update(dt); render(); requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
     })();
