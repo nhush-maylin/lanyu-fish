@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v6 手繪版</title>
+  <title>蘭嶼達悟族・飛魚季 v7 精準修正版</title>
   <style>
     * {
       box-sizing: border-box;
@@ -117,7 +117,7 @@
       <div class="hud-group">
         <div class="hud-pill" id="stagePill">第 1 關：捕魚</div>
         <div class="hud-pill level" id="levelPill">Lv.1</div>
-        <div class="hud-pill boat" id="boatPill">小拼板舟</div>
+        <div class="hud-pill boat" id="boatPill">🚣 小拼板舟</div>
         <div class="hud-pill" id="progressPill">分數 0 / 10</div>
       </div>
       <button id="soundBtn" class="hud-pill" type="button">🔊 開</button>
@@ -129,14 +129,14 @@
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1>蘭嶼達悟族・飛魚季</h1>
-        <div class="subtitle">v6 手繪繪本・寫實魚類圖鑑版</div>
+        <div class="subtitle">v7 精準判定・手繪魚類・寫實解剖版</div>
         <div class="rules">
           <div><b>① 達悟魚類分級（滿 10 分換大船！）</b>：</div>
           <div>・<b>男人魚 (+3 分)</b>：鬼頭刀、石斑</div>
           <div>・<b>女人魚 (+2 分)</b>：飛魚、白毛</div>
           <div>・<b>老人魚 (+1 分)</b>：蝴蝶魚、角蝶</div>
           <div>・<b>禁忌</b>：別抓到黑色海豚，否則海神懲罰碎船！</div>
-          <div><b>② 寫實殺魚</b>：劃肚 → 清真實內臟（鰓/鰾/肝/膽/胃腸）→ 刮魚鱗 → 撒鹽</div>
+          <div><b>② 寫實殺魚</b>：劃肚 → 依真實位置清內臟（鰓/肝/膽/鰾/胃腸）→ 刮鱗 → 撒鹽</div>
           <div><b>③ 日曬魚乾</b>：掛上木架，趕走會叼走魚的小鳥！</div>
         </div>
         <button id="startBtn" class="btn" type="button">開始體驗</button>
@@ -298,11 +298,11 @@
       // ===== 達悟族魚類資料庫 =====
       var fishCatalog = [
         { id: 'mahi', name: '鬼頭刀', group: '男人魚', score: 3, r: 28 },
-        { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 24 },
-        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 22 },
-        { id: 'chub', name: '白毛', group: '女人魚', score: 2, r: 22 },
-        { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 20 },
-        { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 20 }
+        { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 25 },
+        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 24 },
+        { id: 'chub', name: '白毛', group: '女人魚', score: 2, r: 23 },
+        { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 21 },
+        { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 21 }
       ];
 
       var catchLevel = 1, prepLevel = 1, dryLevel = 1;
@@ -330,8 +330,8 @@
         progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
         hintBanner.style.display = 'block';
         hintBanner.textContent = catchLevel === 1
-          ? '男人魚+3 女人魚+2 老人魚+1・滿10分換大船！'
-          : '大船升級！網子變更大囉！別抓黑色海豚！';
+          ? '男人魚+3 女人魚+2 老人魚+1・對準魚揮網！'
+          : '大船升級！網子變大囉！別抓黑色海豚！';
       }
 
       function triggerDolphinPenalty() {
@@ -362,8 +362,8 @@
         }, 900);
       }
 
-      // ===== 第 2 關：寫實魚內臟解剖 =====
-      var prepStep = 0; // 0:劃肚 1:清寫實內臟 2:刮魚鱗 3:撒鹽
+      // ===== 第 2 關：真實位置魚內臟解剖（魚頭朝右） =====
+      var prepStep = 0;
       var cutProgress = 0;
       var organs = [];
       var scales = [];
@@ -386,13 +386,14 @@
         saltShakes = 0;
         boatPill.style.display = 'none';
 
-        // 參考湖擬鯉解剖圖的寫實位置與名稱
+        // 魚頭朝右（+x）的真實魚類解剖位置：
+        // 鰓在最右邊（鰓蓋後方）→ 肝與膽在腹腔前下方 → 鰾在脊椎下方（腹腔上方）→ 胃腸在中後腹腔
         organs = [
-          { key: 'gill', label: '鰓', ox: -72, oy: -4, r: 22, removed: false },
-          { key: 'swim', label: '鰾', ox: 8, oy: -8, r: 26, removed: false },
-          { key: 'liver', label: '肝', ox: -28, oy: 20, r: 18, removed: false },
-          { key: 'gall', label: '膽', ox: -6, oy: 12, r: 10, removed: false },
-          { key: 'gut', label: '胃腸', ox: 34, oy: 22, r: 26, removed: false }
+          { key: 'gill', label: '鰓', ox: 60, oy: -4, r: 20, removed: false },
+          { key: 'liver', label: '肝', ox: 32, oy: 18, r: 17, removed: false },
+          { key: 'gall', label: '膽', ox: 12, oy: 16, r: 9, removed: false },
+          { key: 'swim', label: '鰾', ox: -6, oy: -8, r: 24, removed: false },
+          { key: 'gut', label: '胃腸', ox: -28, oy: 18, r: 24, removed: false }
         ];
 
         scales = [];
@@ -401,7 +402,7 @@
           var row = Math.floor(i / cols);
           var col = i % cols;
           scales.push({
-            ox: -82 + (col * (164 / Math.max(1, cols - 1))),
+            ox: -82 + (col * (150 / Math.max(1, cols - 1))),
             oy: -34 + row * 16 + (Math.random() - 0.5) * 3,
             removed: false, vx: 0, vy: 0, life: 1
           });
@@ -475,7 +476,7 @@
 
       function triggerNet() {
         if (boat.netCooldown > 0 || boat.broken) return;
-        boat.netTimer = 0.36; boat.netCooldown = 0.32;
+        boat.netTimer = 0.34; boat.netCooldown = 0.3;
         playSplash();
       }
 
@@ -494,7 +495,7 @@
               var og = organs[o];
               if (!og.removed) {
                 var ox = cx + og.ox * sf, oy = cy + og.oy * sf;
-                if (Math.hypot(x - ox, y - oy) < (og.r + 16) * sf) {
+                if (Math.hypot(x - ox, y - oy) < (og.r + 14) * sf) {
                   og.removed = true; hitOrgan = true;
                   playTone(340 + Math.random() * 140, 0.09, 'sine', 0.13, 180);
                   spawnBurst(ox, oy, '#f28482', 8);
@@ -531,7 +532,7 @@
               } else {
                 showStageClear(
                   '殺魚料理大師！',
-                  '🧂 已學會清理魚鰓、魚鰾、肝、膽與胃腸，接著把飛魚拿去陽光下曬乾吧！',
+                  '🧂 已依照真實魚體結構清理鰓、肝、膽、鰾與胃腸，接著把飛魚拿去陽光下曬乾吧！',
                   '進入第 3 關',
                   function() { initDryStage(1); }
                 );
@@ -577,7 +578,7 @@
               if (cutProgress >= 1) {
                 cutProgress = 1; prepStep = 1;
                 progressPill.textContent = '步驟 2 / 4';
-                hintBanner.textContent = '🫧 依序點擊清理：鰓、鰾、肝、膽、胃腸';
+                hintBanner.textContent = '🫧 點擊清理真實內臟：鰓、肝、膽、鰾、胃腸';
                 playTone(620, 0.14, 'triangle');
               }
             }
@@ -694,13 +695,17 @@
             spawnTimer = Math.max(0.4, 1.0 - catchLevel * 0.15) + Math.random() * 0.3;
           }
 
+          // 嚴格對應畫面上的漁網圓心與半徑
           var netOn = boat.netTimer > 0;
-          var netRadius = (boat.big ? 115 : 88) * sf;
-          var netX = boat.x, netY = boat.y - 78 * sf;
+          var bScale = sf * (boat.big ? 1.24 : 1.0);
+          var netVisualR = 72 * (boat.big ? 1.22 : 1.0) * bScale;
+          var netX = boat.x;
+          var netY = boat.y - 84 * bScale;
+
           for (var k = fishes.length - 1; k >= 0; k--) {
             var f = fishes[k];
             f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.gravity * dt; f.wing += dt * 16;
-            if (netOn && Math.hypot(f.x - netX, f.y - netY) < netRadius) {
+            if (netOn && Math.hypot(f.x - netX, f.y - netY) <= (netVisualR * 0.85)) {
               if (f.spec.id === 'dolphin') {
                 fishes.splice(k, 1); triggerDolphinPenalty(); return;
               }
@@ -776,119 +781,129 @@
         }
       }
 
-      // ===== 手繪真實魚類繪圖（參考附圖） =====
+      // ===== 全面精緻化繪製真實魚類（保留海豚高質感） =====
       function drawRealisticFish(id, r, wing) {
-        var ink = '#2b241f';
-        ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+        var ink = '#1e1b18';
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
         if (id === 'dolphin') {
           ctx.fillStyle = '#1d1e26';
           ctx.beginPath(); ctx.moveTo(-4, -r * 0.32); ctx.quadraticCurveTo(-14, -r * 0.95, -20, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.4, -r * 0.45); ctx.lineTo(-r * 1.25, 0); ctx.lineTo(-r * 1.4, r * 0.45); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.beginPath(); ctx.ellipse(r * 0.95, 2, r * 0.32, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.ellipse(-2, -r * 0.16, r * 0.55, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.55, -2, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.58, -2, 1.4, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'flying') {
-          // 飛魚：參考附圖銀灰藍身＋超大翅膀胸鰭＋深黑背與分叉尾
-          ctx.fillStyle = '#1f2d2e';
-          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.38, -r * 0.42); ctx.lineTo(-r * 1.15, 0); ctx.lineTo(-r * 1.42, r * 0.46); ctx.closePath(); ctx.fill();
-          var g = ctx.createLinearGradient(0, -r * 0.4, 0, r * 0.4);
-          g.addColorStop(0, '#1f2d2e'); g.addColorStop(0.45, '#8fa6a6'); g.addColorStop(1, '#d8e3e3');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // 長翅膀胸鰭
-          var wf = Math.sin(wing || 0) * 4;
-          ctx.fillStyle = 'rgba(155, 178, 178, 0.85)';
-          ctx.beginPath(); ctx.moveTo(r * 0.25, -2); ctx.lineTo(-r * 0.95, -r * 1.15 + wf); ctx.lineTo(-r * 0.35, -r * 0.18); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.65, -2, 3.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.67, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+          // 精緻手繪飛魚
+          var fg = ctx.createLinearGradient(0, -r * 0.38, 0, r * 0.38);
+          fg.addColorStop(0, '#1f363d'); fg.addColorStop(0.5, '#709fb0'); fg.addColorStop(1, '#eef5f6');
+          // 尾鰭
+          ctx.fillStyle = '#1f363d';
+          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.quadraticCurveTo(-r * 1.35, -r * 0.5, -r * 1.48, -r * 0.55);
+          ctx.lineTo(-r * 1.15, 0); ctx.lineTo(-r * 1.55, r * 0.65); ctx.quadraticCurveTo(-r * 1.25, r * 0.42, -r * 0.85, 0); ctx.fill();
+          // 魚身
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(r * 1.1, 0); ctx.quadraticCurveTo(r * 0.5, -r * 0.36, -r * 0.9, -r * 0.12);
+          ctx.lineTo(-r * 0.9, r * 0.12); ctx.quadraticCurveTo(r * 0.3, r * 0.38, r * 1.1, 0); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // 大翅膀胸鰭
+          var wf = Math.sin(wing || 0) * 5;
+          ctx.fillStyle = 'rgba(184, 212, 220, 0.82)';
+          ctx.beginPath(); ctx.moveTo(r * 0.35, -2); ctx.quadraticCurveTo(-r * 0.4, -r * 1.35 + wf, -r * 1.05, -r * 1.15 + wf);
+          ctx.quadraticCurveTo(-r * 0.55, -r * 0.4, -r * 0.2, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.68, -2, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.71, -2, 1.9, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'mahi') {
-          // 鬼頭刀：高聳方額頭＋長藍黑背鰭＋黃藍銀漸層長身
+          // 精緻鬼頭刀
           ctx.fillStyle = '#1d3557';
-          ctx.beginPath(); ctx.moveTo(r * 0.65, -r * 0.42); ctx.lineTo(-r * 0.8, -r * 0.26); ctx.lineTo(-r * 0.8, -r * 0.08); ctx.lineTo(r * 0.65, -r * 0.18); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(-r * 1.45, -r * 0.48); ctx.lineTo(-r * 1.2, 0); ctx.lineTo(-r * 1.45, r * 0.48); ctx.closePath(); ctx.fill();
-          var mg = ctx.createLinearGradient(0, -r * 0.4, 0, r * 0.4);
-          mg.addColorStop(0, '#3a5a78'); mg.addColorStop(0.55, '#c9c37a'); mg.addColorStop(1, '#e8e8df');
+          ctx.beginPath(); ctx.moveTo(r * 0.55, -r * 0.48); ctx.quadraticCurveTo(-r * 0.2, -r * 0.52, -r * 0.82, -r * 0.22);
+          ctx.lineTo(-r * 0.82, -r * 0.08); ctx.lineTo(r * 0.55, -r * 0.18); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(-r * 1.48, -r * 0.52); ctx.lineTo(-r * 1.18, 0); ctx.lineTo(-r * 1.48, r * 0.52); ctx.closePath(); ctx.fill();
+          var mg = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.42);
+          mg.addColorStop(0, '#2a6f97'); mg.addColorStop(0.55, '#e9d8a6'); mg.addColorStop(1, '#faf9f5');
           ctx.fillStyle = mg;
           ctx.beginPath();
-          ctx.moveTo(r * 1.1, -r * 0.05); ctx.quadraticCurveTo(r * 0.95, -r * 0.48, r * 0.55, -r * 0.36);
-          ctx.lineTo(-r * 1.0, -r * 0.08); ctx.lineTo(-r * 1.0, r * 0.12);
-          ctx.quadraticCurveTo(r * 0.3, r * 0.42, r * 1.1, r * 0.12); ctx.closePath();
+          ctx.moveTo(r * 1.12, -r * 0.05); ctx.quadraticCurveTo(r * 1.05, -r * 0.56, r * 0.52, -r * 0.42);
+          ctx.lineTo(-r * 0.98, -r * 0.08); ctx.lineTo(-r * 0.98, r * 0.12);
+          ctx.quadraticCurveTo(r * 0.35, r * 0.44, r * 1.12, r * 0.1); ctx.closePath();
           ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.08, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.08, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.75, -r * 0.08, 1.6, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'grouper') {
-          // 石斑：寬厚深褐身＋密集黑斑＋圓尾＋棘背鰭
-          ctx.fillStyle = '#4a463d';
-          ctx.beginPath(); ctx.arc(-r * 0.95, 0, r * 0.42, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.4);
-          for (var sp = 0; sp < 6; sp++) { ctx.lineTo(r * (0.2 - sp * 0.18), -r * 0.62); ctx.lineTo(r * (0.1 - sp * 0.18), -r * 0.38); }
+          // 精緻石斑
+          var gg = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.45);
+          gg.addColorStop(0, '#5a5343'); gg.addColorStop(1, '#b5ac9a');
+          ctx.fillStyle = '#4a4437';
+          ctx.beginPath(); ctx.arc(-r * 0.95, 0, r * 0.4, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 0.38);
+          for (var sp = 0; sp < 6; sp++) { ctx.lineTo(r * (0.24 - sp * 0.18), -r * 0.64); ctx.lineTo(r * (0.14 - sp * 0.18), -r * 0.36); }
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#6b6557';
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.0, r * 0.46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1f1d18';
+          ctx.fillStyle = gg;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.0, r * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#26231c';
           var spots = [[-0.5,-0.1],[-0.2,0.1],[0.1,-0.2],[0.35,0.05],[-0.3,0.22],[0.55,-0.12],[0.0,0.15]];
-          for (var si = 0; si < spots.length; si++) { ctx.beginPath(); ctx.arc(spots[si][0]*r, spots[si][1]*r, 2.3, 0, Math.PI * 2); ctx.fill(); }
-          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 1.5, 0, Math.PI * 2); ctx.fill();
+          for (var si = 0; si < spots.length; si++) { ctx.beginPath(); ctx.arc(spots[si][0]*r, spots[si][1]*r, 2.5, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.64, -r * 0.12, 1.5, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'chub') {
-          // 白毛：圓厚銀灰身＋淡黃細橫紋＋分叉尾
-          ctx.fillStyle = '#5c6666';
-          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.32, -r * 0.46); ctx.lineTo(-r * 1.12, 0); ctx.lineTo(-r * 1.32, r * 0.46); ctx.closePath(); ctx.fill();
+          // 精緻白毛
           var cg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5);
-          cg.addColorStop(0, '#5c6666'); cg.addColorStop(0.5, '#c2c9c9'); cg.addColorStop(1, '#eef2f2');
+          cg.addColorStop(0, '#5a6b6e'); cg.addColorStop(0.5, '#c9d4d6'); cg.addColorStop(1, '#f4f8f8');
+          ctx.fillStyle = '#4e5d60';
+          ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.lineTo(-r * 1.32, -r * 0.48); ctx.lineTo(-r * 1.1, 0); ctx.lineTo(-r * 1.32, r * 0.48); ctx.closePath(); ctx.fill();
           ctx.fillStyle = cg;
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.55, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.08, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(r * 1.0, 0); ctx.quadraticCurveTo(r * 0.25, -r * 0.62, -r * 0.9, -r * 0.12);
+          ctx.lineTo(-r * 0.9, r * 0.12); ctx.quadraticCurveTo(r * 0.25, r * 0.62, r * 1.0, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.08, 2.8, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'butterfly') {
-          // 蝴蝶魚：黃白圓盤＋黑色眼帶
-          ctx.fillStyle = '#f4d35e';
-          ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#2b241f'; ctx.fillRect(r * 0.25, -r * 0.55, r * 0.2, r * 1.1);
-          ctx.beginPath(); ctx.moveTo(r * 0.65, -3); ctx.lineTo(r * 0.98, 2); ctx.lineTo(r * 0.65, 6); ctx.closePath(); ctx.fill();
+          // 精緻蝴蝶魚
+          var bg = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.78);
+          bg.addColorStop(0, '#fff3b0'); bg.addColorStop(1, '#f4a261');
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.76, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e1b18'; ctx.fillRect(r * 0.24, -r * 0.56, r * 0.18, r * 1.12);
+          ctx.beginPath(); ctx.moveTo(r * 0.72, -3); ctx.lineTo(r * 1.04, 2); ctx.lineTo(r * 0.72, 6); ctx.closePath(); ctx.fill();
         } else {
-          // 角蝶：黑白黃＋長背鰭
+          // 精緻角蝶
           ctx.fillStyle = '#fcf6e8';
-          ctx.beginPath(); ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.25, -r * 0.65, r * 0.26, r * 1.3);
-          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.15, -r * 0.58, r * 0.22, r * 1.16);
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.28, -r * 0.62, r * 0.26, r * 1.24);
+          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.16, -r * 0.56, r * 0.22, r * 1.12);
           ctx.strokeStyle = '#fcf6e8'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.quadraticCurveTo(-r * 0.5, -r * 1.3, -r * 1.1, -r * 1.1); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.quadraticCurveTo(-r * 0.5, -r * 1.35, -r * 1.15, -r * 1.12); ctx.stroke();
         }
       }
 
-      // ===== 寫實魚內臟繪製（參考附圖） =====
+      // ===== 真實位置魚內臟繪製 =====
       function drawRealisticOrgans() {
         for (var i = 0; i < organs.length; i++) {
           var og = organs[i]; if (og.removed) continue;
           ctx.save(); ctx.translate(og.ox, og.oy);
           if (og.key === 'gill') {
-            // 扇形鮮紅褐色魚鰓
             ctx.fillStyle = '#a4303f'; ctx.strokeStyle = '#5e141f'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(0, 0, 20, -Math.PI * 0.4, Math.PI * 0.45); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#d96b77';
-            for (var g = -10; g <= 10; g += 4) { ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(14, g); ctx.stroke(); }
+            ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI * 0.55, Math.PI * 1.45); ctx.lineTo(10, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#e58894';
+            for (var g = -8; g <= 8; g += 4) { ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-12, g); ctx.stroke(); }
           } else if (og.key === 'swim') {
-            // 粉白長橢圓魚鰾
-            var sg = ctx.createLinearGradient(0, -10, 0, 10);
-            sg.addColorStop(0, '#f4acb7'); sg.addColorStop(0.5, '#ffe5ec'); sg.addColorStop(1, '#d88c9a');
-            ctx.fillStyle = sg; ctx.strokeStyle = '#8d5b64'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.ellipse(0, 0, 40, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            var sg = ctx.createLinearGradient(0, -9, 0, 9);
+            sg.addColorStop(0, '#f4acb7'); sg.addColorStop(0.5, '#fff0f3'); sg.addColorStop(1, '#d88c9a');
+            ctx.fillStyle = sg; ctx.strokeStyle = '#8d5b64'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(0, 0, 36, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else if (og.key === 'liver') {
-            // 深暗紅肝臟
-            ctx.fillStyle = '#641220'; ctx.strokeStyle = '#3d0b14'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.ellipse(0, 0, 19, 11, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#641220'; ctx.strokeStyle = '#3d0b14'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else if (og.key === 'gall') {
-            // 藍綠小膽囊
             ctx.fillStyle = '#005f73'; ctx.strokeStyle = '#003049'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else {
-            // 乳黃彎曲胃與腸道
-            ctx.fillStyle = '#e9c46a'; ctx.strokeStyle = '#8c6d23'; ctx.lineWidth = 1.5;
+            ctx.fillStyle = '#e9c46a'; ctx.strokeStyle = '#8c6d23'; ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.moveTo(-22, -4); ctx.quadraticCurveTo(0, 18, 22, 4);
-            ctx.quadraticCurveTo(28, -8, 12, -10); ctx.quadraticCurveTo(-4, 4, -22, -4);
+            ctx.moveTo(18, -4); ctx.quadraticCurveTo(0, 16, -22, 4);
+            ctx.quadraticCurveTo(-26, -6, -12, -8); ctx.quadraticCurveTo(2, 4, 18, -4);
             ctx.closePath(); ctx.fill(); ctx.stroke();
           }
-          // 小標籤
           ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
           ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
           ctx.strokeText(og.label, 0, -14); ctx.fillText(og.label, 0, -14);
@@ -899,15 +914,14 @@
       function drawPaperTexture() {
         ctx.fillStyle = 'rgba(255, 248, 232, 0.08)';
         for (var i = 0; i < 45; i++) {
-          var rx = ((i * 97) % W), ry = ((i * 151) % H);
-          ctx.fillRect(rx, ry, 2, 2);
+          ctx.fillRect((i * 97) % W, (i * 151) % H, 2, 2);
         }
       }
 
       function drawGhibliClouds() {
         for (var i = 0; i < clouds.length; i++) {
           var c = clouds[i], cx = c.x * W, cy = c.y * SEA_Y, s = c.s * sf;
-          ctx.fillStyle = '#fcf6e8'; ctx.strokeStyle = 'rgba(70, 90, 100, 0.2)'; ctx.lineWidth = 2;
+          ctx.fillStyle = '#fcf6e8';
           ctx.beginPath();
           ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
           ctx.arc(cx + 22 * s, cy - 12 * s, 30 * s, 0, Math.PI * 2);
@@ -934,8 +948,8 @@
 
       function drawFishingNet(isSwing) {
         ctx.save();
-        var r = (isSwing ? 78 : 44) * (boat.big ? 1.28 : 1.0);
-        var ny = isSwing ? -86 : -70;
+        var r = (isSwing ? 72 : 42) * (boat.big ? 1.22 : 1.0);
+        var ny = isSwing ? -84 : -68;
         ctx.strokeStyle = '#c89666'; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(18, -50); ctx.lineTo(0, ny + r * 0.65); ctx.stroke();
         ctx.fillStyle = isSwing ? 'rgba(252, 246, 232, 0.4)' : 'rgba(252, 246, 232, 0.2)';
@@ -1025,28 +1039,24 @@
         ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, 22); ctx.fill(); ctx.stroke();
 
         ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sf, sf);
-        // 魚體背景
         ctx.fillStyle = '#8fa6a6'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-165, -36); ctx.lineTo(-150, 0); ctx.lineTo(-165, 36); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = currentPrep.id === 'mahi' ? '#c9c37a' : '#a9bcbc';
         ctx.beginPath(); ctx.ellipse(0, 0, 130, 56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#eef2f2';
         ctx.beginPath(); ctx.ellipse(0, 22, 108, 28, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(92, -12, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(95, -15, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(96, -12, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(99, -15, 3, 0, Math.PI * 2); ctx.fill();
 
         if (prepStep === 0) {
           ctx.setLineDash([8, 8]); ctx.strokeStyle = '#b83b3b'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.moveTo(-88, 16); ctx.lineTo(74, 16); ctx.stroke(); ctx.setLineDash([]);
         }
         if (cutProgress > 0) {
-          // 剖開後的腹腔暗底
           ctx.fillStyle = '#4a1d24';
-          ctx.beginPath(); ctx.ellipse(-10, 12, 85 * cutProgress, 34 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(4, 10, 84 * cutProgress, 34 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
         }
-        if (prepStep === 1) {
-          drawRealisticOrgans();
-        }
+        if (prepStep === 1) drawRealisticOrgans();
         for (var i = 0; i < scales.length; i++) {
           var s = scales[i]; if (s.life <= 0) continue;
           ctx.save(); ctx.globalAlpha = Math.max(0, s.life);
