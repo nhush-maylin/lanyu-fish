@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v11（後台統計修復・翻面選工具刮鱗）</title>
+  <title>蘭嶼達悟族・飛魚季 v12（全關卡工具提示・5關寫實殺魚・曬魚美化）</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -116,7 +116,11 @@
       display: flex; flex-direction: column; gap: 8px;
     }
     .panel-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .stage-desc { font-size: 13px; color: #264653; font-weight: 700; }
+    .stage-desc { font-size: 13px; color: #264653; font-weight: 700; line-height: 1.45; }
+    .rec-badge {
+      display: inline-block; background: #fef3c7; color: #b45309; border: 1.5px solid #f59e0b;
+      border-radius: 999px; font-size: 10px; font-weight: 900; padding: 1px 6px; margin-top: 3px;
+    }
     .tool-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tool-card {
       background: #eef5ee; border: 2px solid #94b89f; border-radius: 12px;
@@ -124,6 +128,7 @@
       font-size: 12px; font-weight: 800; color: #264653;
     }
     .tool-card .t-sub { font-size: 10px; font-weight: 600; color: #4a5759; margin-top: 2px; }
+    .tool-card.recommended { border-color: #d97706; background: #fffbeb; }
     .tool-card.selected { background: #fef3c7; border-color: #b45309; box-shadow: 0 0 0 2px #f59e0b; }
     .map-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
@@ -235,7 +240,7 @@
         <div class="tool-row" id="toolRow"></div>
         <div class="map-actions">
           <button id="launchCatchBtn" class="btn" type="button">🚣 駕船出海捕魚</button>
-          <button id="goPrepBtn" class="btn secondary" type="button">🔪 寫實殺魚練習</button>
+          <button id="goPrepBtn" class="btn secondary" type="button">🔪 寫實殺魚 (5關)</button>
           <button id="goDryBtn" class="btn blue" type="button">☀️ 曬魚大挑戰 (3關)</button>
         </div>
       </div>
@@ -258,7 +263,7 @@
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1>大豐收！飛魚季圓滿完成！</h1>
-        <div class="subtitle">你已體驗蘭嶼 7 大漁場、傳統捕魚工具與曬魚智慧</div>
+        <div class="subtitle">你已體驗蘭嶼 7 大漁場、5 關殺魚料理與曬魚智慧</div>
         <div class="tip-box">
           🌊 <b>與大海共生的智慧：</b><br>
           面對暗礁、洋流與變幻莫測的天氣，選擇合適的傳統工具並敬重海洋禁忌（不誤捕黑色海豚），就是蘭嶼達悟族世代傳承的生活哲學。
@@ -319,15 +324,15 @@
         if (boat.x > W - 50) boat.x = W / 2;
       }
 
-      // ===== 7 大真實蘭嶼漁場關卡設定 =====
+      // ===== 7 大真實蘭嶼漁場關卡設定（全關卡皆含推薦工具） =====
       var STAGES = [
-        { id: 1, name: '1. 紅頭海域', x: 51, y: 68, goal: 10, reef: 0, current: 0, weatherMode: 'calm', isNight: false, dolphinRate: 0.12, desc: '平穩的新手海域，熟悉魚類分級與工具手感。' },
-        { id: 2, name: '2. 朗島秘境', x: 44, y: 8,  goal: 14, reef: 0, current: 75, weatherMode: 'calm', isNight: false, dolphinRate: 0.14, desc: '出現海面「洋流」，注意船身會被推著走！' },
-        { id: 3, name: '3. 五孔洞外海', x: 31, y: 10, goal: 16, reef: 2, current: 40, weatherMode: 'windy', isNight: false, dolphinRate: 0.14, desc: '礁石林立！閃避海面「暗礁」，撞到會扣分。' },
-        { id: 4, name: '4. 東清灣', x: 63, y: 33, goal: 18, reef: 1, current: 60, weatherMode: 'calm', isNight: true, dolphinRate: 0.15, desc: '夜間飛魚季！推薦帶「火把」吸引飛魚群。' },
-        { id: 5, name: '5. 軍艦岩海域', x: 72, y: 11, goal: 22, reef: 3, current: 95, weatherMode: 'unstable', isNight: false, dolphinRate: 0.16, desc: '暗礁＋強流＋不穩定天氣，考驗航海技術。' },
-        { id: 6, name: '6. 睡獅岩外海', x: 79, y: 62, goal: 26, reef: 3, current: 115, weatherMode: 'storm', isNight: false, dolphinRate: 0.18, desc: '風急浪高伴隨雷陣雨，小心別誤捕黑色海豚！' },
-        { id: 7, name: '7. 青青草原南端', x: 65, y: 88, goal: 32, reef: 4, current: 130, weatherMode: 'unstable', isNight: true, dolphinRate: 0.22, desc: '終極挑戰！黑潮強流、暗礁、雷雨與禁忌傳說。' }
+        { id: 1, name: '1. 紅頭海域', x: 51, y: 68, goal: 10, reef: 0, current: 0, weatherMode: 'calm', isNight: false, dolphinRate: 0.12, recTool: 'handnet', desc: '平穩新手海域，推薦「手撈網」快速靈活揮網練習分級！' },
+        { id: 2, name: '2. 朗島秘境', x: 44, y: 8,  goal: 14, reef: 0, current: 75, weatherMode: 'calm', isNight: false, dolphinRate: 0.14, recTool: 'drivenet', desc: '出現海面「洋流」，推薦「追逐網」大網面容錯率最高！' },
+        { id: 3, name: '3. 五孔洞外海', x: 31, y: 10, goal: 16, reef: 2, current: 40, weatherMode: 'windy', isNight: false, dolphinRate: 0.14, recTool: 'rod', desc: '暗礁林立！推薦「傳統釣具」拉開距離精準釣魚閃暗礁！' },
+        { id: 4, name: '4. 東清灣', x: 63, y: 33, goal: 18, reef: 1, current: 60, weatherMode: 'calm', isNight: true, dolphinRate: 0.15, recTool: 'torch', desc: '夜間飛魚季！推薦「火把」照明水面並強力吸引飛魚群！' },
+        { id: 5, name: '5. 軍艦岩海域', x: 72, y: 11, goal: 22, reef: 3, current: 95, weatherMode: 'unstable', isNight: false, dolphinRate: 0.16, recTool: 'drivenet', desc: '暗礁＋強流＋多變天氣，推薦「追逐網」一次撈進多條魚！' },
+        { id: 6, name: '6. 睡獅岩外海', x: 79, y: 62, goal: 26, reef: 3, current: 115, weatherMode: 'storm', isNight: false, dolphinRate: 0.18, recTool: 'rod', desc: '風急浪高伴隨雷陣雨，推薦「傳統釣具」瞄準男人魚額外 +1 分！' },
+        { id: 7, name: '7. 青青草原南端', x: 65, y: 88, goal: 32, reef: 4, current: 130, weatherMode: 'unstable', isNight: true, dolphinRate: 0.22, recTool: 'torch', desc: '夜間終極挑戰！推薦「火把」聚魚並小心閃避黑海豚與暗礁！' }
       ];
 
       // ===== 4 種傳統捕魚工具 =====
@@ -348,7 +353,7 @@
       var selectedStageIdx = 0;
       var selectedToolId = 'handnet';
       var clearedStages = {};
-      try { clearedStages = JSON.parse(localStorage.getItem('lanyu_cleared_v10') || '{}'); } catch (e) {}
+      try { clearedStages = JSON.parse(localStorage.getItem('lanyu_cleared_v12') || '{}'); } catch (e) {}
 
       function getStage() { return STAGES[selectedStageIdx]; }
       function getTool() {
@@ -386,9 +391,10 @@
 
         toolRow.innerHTML = '';
         TOOLS.forEach(function(t) {
+          var isRec = (t.id === s.recTool);
           var card = document.createElement('div');
-          card.className = 'tool-card' + (t.id === selectedToolId ? ' selected' : '');
-          card.innerHTML = '<div>' + t.name + '</div><div class="t-sub">' + t.sub + '</div>';
+          card.className = 'tool-card' + (isRec ? ' recommended' : '') + (t.id === selectedToolId ? ' selected' : '');
+          card.innerHTML = '<div>' + t.name + '</div><div class="t-sub">' + t.sub + '</div>' + (isRec ? '<div class="rec-badge">⭐ 本關推薦</div>' : '');
           card.addEventListener('click', function() {
             selectedToolId = t.id;
             playTone(620, 0.08, 'triangle');
@@ -572,7 +578,6 @@
         ensureAudio(); startBgm(); mapOverlay.classList.add('hidden'); initDryStage(1);
       });
 
-      // 刮鱗工具按鈕點擊
       var scaleToolBtns = document.querySelectorAll('.scale-tool-btn');
       scaleToolBtns.forEach(function(btn) {
         btn.addEventListener('click', function(e) {
@@ -617,7 +622,7 @@
       var fishCatalog = [
         { id: 'mahi', name: '鬼頭刀', group: '男人魚', score: 3, r: 30 },
         { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 28 },
-        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 28 },
+        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 29 },
         { id: 'chub', name: '白毛', group: '女人魚', score: 2, r: 25 },
         { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 23 },
         { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 23 }
@@ -671,12 +676,15 @@
         }, 900);
       }
 
-      // ===== 第 2 關：寫實殺魚（剖開 → 清內臟 → 翻面 → 選工具 → 刮魚鱗 → 撒鹽） =====
+      // ===== 第 2 關：寫實殺魚擴充為 5 關 =====
       var prepStep = 0, cutProgress = 0, organs = [], scales = [], saltDots = [], saltShakes = 0, prepLevel = 1;
       var fishFlipped = false, flipProgress = 0, selectedScaleTool = null;
       var prepTargets = [
-        { name: '飛魚（女人魚）', scales: 22, salt: 5, id: 'flying' },
-        { name: '鬼頭刀（男人魚）', scales: 28, salt: 7, id: 'mahi' }
+        { name: '飛魚（女人魚）', scales: 20, salt: 5, id: 'flying' },
+        { name: '白毛（女人魚）', scales: 22, salt: 5, id: 'chub' },
+        { name: '蝴蝶魚（老人魚）', scales: 24, salt: 6, id: 'butterfly' },
+        { name: '石斑（男人魚）', scales: 28, salt: 7, id: 'grouper' },
+        { name: '鬼頭刀（男人魚）', scales: 32, salt: 8, id: 'mahi' }
       ];
       var currentPrep = prepTargets[0];
 
@@ -701,12 +709,12 @@
           for (var c = 0; c < cols; c++) {
             scales.push({
               ox: -82 + c * (148 / Math.max(1, cols - 1)) + (r % 2 === 1 ? 10 : 0),
-              oy: -32 + r * 15,
+              oy: -24 + r * 14,
               removed: false, vx: 0, vy: 0, life: 1
             });
           }
         }
-        stagePill.textContent = '殺魚料理：' + currentPrep.name;
+        stagePill.textContent = '殺魚 ' + prepLevel + '/5：' + currentPrep.name;
         levelPill.textContent = 'Lv.' + prepLevel;
         weatherPill.textContent = '🔪 剖魚';
         progressPill.textContent = '步驟 1 / 6';
@@ -714,7 +722,7 @@
         hintBanner.textContent = '🔪 第 1 步：沿紅色虛線左右劃開魚肚';
       }
 
-      // ===== 第 3 關：進階曬魚（3 關：小鳥＋小狗＋大雨） =====
+      // ===== 第 3 關：進階曬魚（3 關：小鳥＋小狗＋大雨未蓋棚直接失敗重來） =====
       var dryLevel = 1, rackFish = [], draggingFish = null, birds = [], dogs = [];
       var birdTimer = 1.6, dogTimer = 3.2, dryGoal = 3;
       var rainEvent = false, rainTimer = 0, tarpCovered = false, rainCooldown = 5.5;
@@ -740,7 +748,7 @@
         weatherPill.textContent = '☀️ 烈日';
         updateDryProgress();
         hintBanner.style.display = 'block';
-        hintBanner.textContent = dryLevel === 1 ? '☀️ 掛上木架並趕走小鳥！' : (dryLevel === 2 ? '🐕 小心小鳥叼魚、小狗也會跳起來咬！' : '⛈️ 小心小鳥、小狗與突然下大雨！');
+        hintBanner.textContent = dryLevel === 1 ? '☀️ 掛上木架並趕走小鳥！' : (dryLevel === 2 ? '🐕 小心海鳥叼魚、小狗也會跳起來咬！' : '⛈️ 小心海鳥、小狗與突然下大雨（沒蓋棚會全部失敗！）');
       }
 
       function updateDryProgress() {
@@ -799,8 +807,7 @@
               playTone(660, 0.14, 'triangle');
             }
           } else if (prepStep === 2) {
-            // 點擊魚身翻面
-            if (Math.abs(x - cx) < 150 * sf && Math.abs(y - cy) < 85 * sf) {
+            if (Math.abs(x - cx) < 155 * sf && Math.abs(y - cy) < 90 * sf) {
               fishFlipped = true; flipProgress = 0;
               prepStep = 3; progressPill.textContent = '步驟 4 / 6';
               weatherPill.textContent = '🐚 選工具';
@@ -814,22 +821,26 @@
             for (var i = 0; i < 10; i++) saltDots.push({ x: cx + (Math.random() - 0.5) * 190 * sf, y: cy + (Math.random() - 0.5) * 65 * sf });
             if (saltShakes >= currentPrep.salt) {
               playFanfare();
-              if (prepLevel < 2) showStageClear(currentPrep.name + ' 完成！', '接下來挑戰體型更大的<b>鬼頭刀</b>！', '繼續殺鬼頭刀', function() { initPrepStage(2); });
-              else showStageClear('殺魚料理完成！', '剖肚、清內臟、翻面選工具刮鱗與撒鹽都完成了，進入曬魚挑戰！', '進入曬魚 Lv.1', function() { initDryStage(1); });
+              if (prepLevel < prepTargets.length) {
+                var nextName = prepTargets[prepLevel].name;
+                showStageClear(currentPrep.name + ' 完成！', '處理得非常乾淨！下一關要料理的是 <b>' + nextName + '</b>。', '前往第 ' + (prepLevel + 1) + ' 關', function() { initPrepStage(prepLevel + 1); });
+              } else {
+                showStageClear('🎉 5 關殺魚料理全數完成！', '從飛魚、白毛、蝴蝶魚、石斑到鬼頭刀都處理好了，準備進入曬魚挑戰！', '進入曬魚 Lv.1', function() { initDryStage(1); });
+              }
             } else hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentPrep.salt + '）';
           }
         } else if (phase === 'dry') {
           for (var j = birds.length - 1; j >= 0; j--) {
             var b = birds[j];
             if (Math.hypot(x - b.x, y - b.y) < 52 * sf) {
-              playChirp(); spawnBurst(b.x, b.y, '#ffe599', 10); addFloatText(b.x, b.y - 18, '趕跑小鳥！', '#fefae0');
+              playChirp(); spawnBurst(b.x, b.y, '#ffe599', 10); addFloatText(b.x, b.y - 18, '趕跑海鳥！', '#fefae0');
               if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; updateDryProgress(); }
               birds.splice(j, 1); return;
             }
           }
           for (var d = dogs.length - 1; d >= 0; d--) {
             var dg = dogs[d];
-            if (Math.hypot(x - dg.x, y - dg.y) < 58 * sf) {
+            if (Math.hypot(x - dg.x, y - dg.y) < 62 * sf) {
               playBark(); spawnBurst(dg.x, dg.y, '#fed7aa', 10); addFloatText(dg.x, dg.y - 24, '汪！快跑！', '#fff');
               dg.scared = true; dg.vx = dg.x > W / 2 ? 260 : -260; return;
             }
@@ -996,10 +1007,10 @@
               progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
               if (catchScore >= catchGoal) {
                 clearedStages[st.id] = true;
-                try { localStorage.setItem('lanyu_cleared_v10', JSON.stringify(clearedStages)); } catch (e) {}
+                try { localStorage.setItem('lanyu_cleared_v12', JSON.stringify(clearedStages)); } catch (e) {}
                 recordEvent('win', '通關 ' + st.name);
                 playFanfare();
-                showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>你可以接著練習「寫實殺魚」，或回地圖挑戰下一個漁場。', '去寫實殺魚！', function() { initPrepStage(1); });
+                showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>你可以接著挑戰「5 關寫實殺魚」，或回地圖前往下一個漁場。', '去寫實殺魚！', function() { initPrepStage(1); });
                 return;
               }
               continue;
@@ -1025,11 +1036,16 @@
               for (var rj = rainDrops.length - 1; rj >= 0; rj--) { rainDrops[rj].y += rainDrops[rj].vy * dt; if (rainDrops[rj].y > H) rainDrops.splice(rj, 1); }
               if (rainTimer <= 0) {
                 if (!tarpCovered) {
-                  for (var fi = 0; fi < rackFish.length; fi++) {
-                    if (rackFish[fi].hung) { rackFish[fi].hung = false; rackFish[fi].x = rackFish[fi].homeX; rackFish[fi].y = rackFish[fi].homeY; }
-                  }
-                  updateDryProgress();
-                  addFloatText(W / 2, H * 0.42, '💦 淋濕前功盡棄！', '#fca5a5');
+                  // 下雨沒蓋棚布：判定全部失敗，要從曬魚 Lv.1 從頭來過
+                  playThunder();
+                  shakeTime = 0.45;
+                  showStageClear(
+                    '☔ 曬魚全部失敗！',
+                    '突然下大雨來不及蓋<b>遮雨棚布</b>，魚乾全部淋濕報廢、前功盡棄了！<br>請記取教訓，從 <b>曬魚 Lv.1</b> 從頭再來一次吧！',
+                    '從頭開始曬魚 Lv.1',
+                    function() { initDryStage(1); }
+                  );
+                  return;
                 } else {
                   addFloatText(W / 2, H * 0.42, '✅ 成功守住魚乾！', '#bbf7d0');
                 }
@@ -1049,7 +1065,7 @@
             if (!tarpCovered && b.target && !b.carrying && b.target.hung && !b.target.stolenBy) {
               var dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy), sp = (95 + dryLevel * 20) * sf;
               if (dist > 14) { b.x += (dx / dist) * sp * dt; b.y += (dy / dist) * sp * dt; }
-              else { b.carrying = b.target; b.target.stolenBy = b; b.vx = (b.x > W / 2 ? 1 : -1) * sp * 1.2; b.vy = -65 * sf; playChirp(); addFloatText(b.x, b.y - 20, '被小鳥叼走了！', '#ffccd5'); }
+              else { b.carrying = b.target; b.target.stolenBy = b; b.vx = (b.x > W / 2 ? 1 : -1) * sp * 1.2; b.vy = -65 * sf; playChirp(); addFloatText(b.x, b.y - 20, '被海鳥叼走了！', '#ffccd5'); }
             } else { b.x += b.vx * dt; b.y += b.vy * dt; }
             if (b.carrying) { b.carrying.x = b.x; b.carrying.y = b.y + 18 * sf; }
             if (b.x < -70 || b.x > W + 70 || b.y < -70) { if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; updateDryProgress(); } birds.splice(n, 1); }
@@ -1059,22 +1075,23 @@
             if (dogTimer <= 0 && dogs.length < 1) {
               var dl = Math.random() < 0.5, dtgt = null;
               for (var dxi = 0; dxi < rackFish.length; dxi++) if (rackFish[dxi].hung && !rackFish[dxi].stolenBy) { dtgt = rackFish[dxi]; break; }
-              if (dtgt) dogs.push({ x: dl ? -40 : W + 40, y: H * 0.68, vx: (dl ? 1 : -1) * 95 * sf, jump: 0, target: dtgt, scared: false });
+              if (dtgt) dogs.push({ x: dl ? -45 : W + 45, y: H * 0.69, vx: (dl ? 1 : -1) * 95 * sf, jump: 0, target: dtgt, scared: false, runPhase: 0 });
               dogTimer = 4.2 - dryLevel * 0.5;
             }
             for (var di = dogs.length - 1; di >= 0; di--) {
               var dg = dogs[di];
+              dg.runPhase += dt * 15;
               if (dg.scared) dg.x += dg.vx * dt;
               else if (dg.target && dg.target.hung && !tarpCovered) {
                 var ddx = dg.target.x - dg.x;
-                if (Math.abs(ddx) > 16) dg.x += Math.sign(ddx) * 105 * sf * dt;
+                if (Math.abs(ddx) > 16) { dg.vx = Math.sign(ddx) * 105 * sf; dg.x += dg.vx * dt; }
                 else {
                   dg.jump += dt * 5;
-                  dg.y = H * 0.68 - Math.sin(Math.min(Math.PI, dg.jump)) * (H * 0.25);
+                  dg.y = H * 0.69 - Math.sin(Math.min(Math.PI, dg.jump)) * (H * 0.25);
                   if (dg.jump >= Math.PI * 0.55) {
                     dg.target.hung = false; dg.target.x = dg.target.homeX; dg.target.y = dg.target.homeY;
                     updateDryProgress(); playBark(); addFloatText(dg.x, dg.y - 28, '小狗撞掉魚了！', '#fed7aa');
-                    dg.scared = true; dg.vx = dg.x > W / 2 ? 220 : -220; dg.y = H * 0.68;
+                    dg.scared = true; dg.vx = dg.x > W / 2 ? 220 : -220; dg.y = H * 0.69;
                   }
                 }
               } else dg.x += dg.vx * dt;
@@ -1084,9 +1101,9 @@
         }
       }
 
-      // ===== 寫實魚群 =====
+      // ===== 寫實魚群（飛魚依參考圖重繪：修長弧身、深藍背脊、扇形黑脈翼鰭、大叉尾） =====
       function drawRealisticFish(id, r, wing) {
-        ctx.save(); ctx.strokeStyle = '#1f2933'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.save(); ctx.strokeStyle = '#1d3557'; ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         if (id === 'dolphin') {
           var dg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.45);
           dg.addColorStop(0, '#111827'); dg.addColorStop(0.55, '#1f2937'); dg.addColorStop(1, '#4b5563');
@@ -1098,27 +1115,55 @@
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.06, 2.8, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.06, 1.3, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'flying') {
-          var wf = Math.sin(wing || 0) * 6;
-          ctx.fillStyle = '#2d4659';
-          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.48, -r * 0.46); ctx.lineTo(-r * 1.12, 0.04 * r); ctx.lineTo(-r * 1.52, r * 0.62); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = 'rgba(71, 108, 130, 0.88)';
-          ctx.beginPath(); ctx.moveTo(-r * 0.28, -r * 0.22); ctx.lineTo(-r * 0.56, -r * 0.62); ctx.lineTo(-r * 0.72, -r * 0.16); ctx.closePath(); ctx.fill(); ctx.stroke();
-          var fg = ctx.createLinearGradient(0, -r * 0.34, 0, r * 0.34);
-          fg.addColorStop(0, '#0f2c44'); fg.addColorStop(0.32, '#4f86a8'); fg.addColorStop(0.62, '#dbeafe'); fg.addColorStop(1, '#f8fafc');
+          var wf = Math.sin(wing || 0) * 5;
+          // 腹鰭與臀鰭（深藍灰小三角形）
+          ctx.fillStyle = '#2b4560';
+          ctx.beginPath(); ctx.moveTo(-r * 0.25, r * 0.16); ctx.lineTo(-r * 0.48, r * 0.44); ctx.lineTo(-r * 0.56, r * 0.18); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-r * 0.72, r * 0.14); ctx.lineTo(-r * 0.88, r * 0.32); ctx.lineTo(-r * 0.95, r * 0.12); ctx.closePath(); ctx.fill();
+          // 不對稱大叉尾（上短下長深藍灰）
+          ctx.fillStyle = '#3b526b';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.96, -r * 0.04);
+          ctx.lineTo(-r * 1.36, -r * 0.36);
+          ctx.quadraticCurveTo(-r * 1.18, -r * 0.08, -r * 1.12, 0.04 * r);
+          ctx.lineTo(-r * 1.56, r * 0.72);
+          ctx.quadraticCurveTo(-r * 1.24, r * 0.44, -r * 0.96, r * 0.14);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 修長流線魚身（銀淺藍＋深海藍背脊）
+          var fg = ctx.createLinearGradient(0, -r * 0.3, 0, r * 0.26);
+          fg.addColorStop(0, '#0f5fa3'); fg.addColorStop(0.28, '#4a8ec2'); fg.addColorStop(0.55, '#bdd7ea'); fg.addColorStop(1, '#e6f0f7');
           ctx.fillStyle = fg;
-          ctx.beginPath(); ctx.moveTo(r * 1.12, 0); ctx.quadraticCurveTo(r * 0.62, -r * 0.34, -r * 0.2, -r * 0.26); ctx.lineTo(-r * 0.92, -r * 0.1); ctx.lineTo(-r * 0.92, r * 0.12); ctx.quadraticCurveTo(-r * 0.1, r * 0.32, r * 0.72, r * 0.24); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.7;
-          for (var sx = -r * 0.65; sx < r * 0.52; sx += 5.5) { ctx.beginPath(); ctx.moveTo(sx, -r * 0.12); ctx.lineTo(sx - 4, r * 0.12); ctx.stroke(); }
-          ctx.strokeStyle = '#1f364d'; ctx.lineWidth = 1.1;
-          var wg = ctx.createLinearGradient(r * 0.4, 0, -r * 1.1, -r * 1.4);
-          wg.addColorStop(0, 'rgba(186, 230, 253, 0.92)'); wg.addColorStop(1, 'rgba(224, 242, 254, 0.45)');
-          ctx.fillStyle = wg;
-          ctx.beginPath(); ctx.moveTo(r * 0.42, -r * 0.02); ctx.quadraticCurveTo(-r * 0.2, -r * 1.45 + wf, -r * 1.12, -r * 1.18 + wf); ctx.quadraticCurveTo(-r * 0.55, -r * 0.42 + wf * 0.4, r * 0.1, r * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = 'rgba(30, 58, 95, 0.55)'; ctx.lineWidth = 0.8;
-          for (var ray = 0; ray < 5; ray++) { ctx.beginPath(); ctx.moveTo(r * 0.36, -r * 0.02); ctx.lineTo(-r * (0.45 + ray * 0.14), -r * (0.62 + ray * 0.13) + wf * 0.7); ctx.stroke(); }
-          ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.04, 4.1, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(r * 0.74, -r * 0.04, 2.3, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(r * 0.77, -r * 0.09, 1.0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(r * 1.18, 0.02 * r);
+          ctx.quadraticCurveTo(r * 0.7, -r * 0.32, -r * 0.15, -r * 0.24);
+          ctx.lineTo(-r * 1.0, -r * 0.06);
+          ctx.lineTo(-r * 1.0, r * 0.12);
+          ctx.quadraticCurveTo(-r * 0.15, r * 0.28, r * 0.82, r * 0.2);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 鰓蓋弧線
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(r * 0.54, -r * 0.02, r * 0.28, Math.PI * 0.35, Math.PI * 0.98); ctx.stroke();
+          // 寬大扇形透明胸鰭（帶清晰深色鰭條）
+          var wg = ctx.createLinearGradient(r * 0.45, -r * 0.05, -r * 0.9, -r * 1.35);
+          wg.addColorStop(0, 'rgba(195, 224, 245, 0.94)'); wg.addColorStop(1, 'rgba(215, 235, 250, 0.68)');
+          ctx.fillStyle = wg; ctx.strokeStyle = '#5b8fb9'; ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(r * 0.44, -r * 0.06);
+          ctx.quadraticCurveTo(-r * 0.05, -r * 0.98 + wf, -r * 0.78, -r * 1.42 + wf);
+          ctx.lineTo(-r * 0.86, -r * 1.02 + wf);
+          ctx.lineTo(-r * 0.98, -r * 0.92 + wf);
+          ctx.quadraticCurveTo(-r * 0.65, -r * 0.52 + wf * 0.5, -r * 0.58, -r * 0.24 + wf * 0.2);
+          ctx.lineTo(r * 0.2, r * 0.04);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 深色鰭條
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.05;
+          [0.02, 0.22, 0.44, 0.68].forEach(function(t) {
+            ctx.beginPath(); ctx.moveTo(r * 0.4, -r * 0.04);
+            ctx.lineTo(-r * (0.48 + t * 0.42), -r * (1.28 - t * 0.78) + wf * 0.85); ctx.stroke();
+          });
+          // 明亮魚眼
+          ctx.fillStyle = '#dcebf5'; ctx.beginPath(); ctx.arc(r * 0.78, -r * 0.05, 4.0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(r * 0.80, -r * 0.05, 2.3, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'mahi') {
           ctx.fillStyle = '#d4a017';
           ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.45, -r * 0.48); ctx.lineTo(-r * 1.12, 0); ctx.lineTo(-r * 1.45, r * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1333,15 +1378,14 @@
         }
       }
 
-      // ===== 寫實殺魚＋翻面＋選工具刮鱗 =====
+      // ===== 寫實殺魚＋翻面＋選工具刮鱗（使用真實流線魚體與翼鰭） =====
       function drawPrepScene() {
         ctx.fillStyle = '#5c4033'; ctx.fillRect(0, 0, W, H);
-        var bw = Math.min(W * 0.92, 480), bh = 270 * sf;
+        var bw = Math.min(W * 0.94, 500), bh = 290 * sf;
         var cy = H * 0.48;
         ctx.fillStyle = '#e6ccb2'; ctx.strokeStyle = '#3b281c'; ctx.lineWidth = 10;
         ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, cy - bh / 2, bw, bh, 22); ctx.fill(); ctx.stroke();
 
-        // 翻面動畫縮放（1 -> 0 -> -1 視覺翻轉）
         var flipScaleX = fishFlipped ? Math.cos(flipProgress * Math.PI) : 1;
         var showScaleSide = fishFlipped && flipProgress >= 0.5;
 
@@ -1350,39 +1394,28 @@
         ctx.scale(sf * (Math.abs(flipScaleX) < 0.08 ? 0.08 : Math.abs(flipScaleX)), sf);
         if (showScaleSide) ctx.scale(-1, 1);
 
-        // 尾鰭與魚身
-        ctx.fillStyle = '#6c8b99'; ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-168, -40); ctx.lineTo(-152, 0); ctx.lineTo(-168, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
-        var bodyG = ctx.createLinearGradient(0, -58, 0, 58);
-        bodyG.addColorStop(0, currentPrep.id === 'mahi' ? '#2c6e78' : '#355c7d');
-        bodyG.addColorStop(0.45, currentPrep.id === 'mahi' ? '#c9c37a' : '#a8c6d1');
-        bodyG.addColorStop(1, '#f4f7f7');
-        ctx.fillStyle = bodyG; ctx.beginPath(); ctx.ellipse(0, 0, 134, 58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.arc(98, -12, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(101, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+        // 依魚種繪製真實漂亮的大魚體（飛魚含參考圖扇形翼鰭與不對稱大叉尾）
+        drawRealisticFish(currentPrep.id, 118, 0);
 
         if (!showScaleSide) {
-          // 正面：剖魚肚＋清內臟
           if (prepStep === 0) {
             ctx.setLineDash([8, 8]); ctx.strokeStyle = '#b83b3b'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(-88, 16); ctx.lineTo(76, 16); ctx.stroke(); ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(-88, 14); ctx.lineTo(76, 14); ctx.stroke(); ctx.setLineDash([]);
           }
           if (cutProgress > 0) {
-            ctx.fillStyle = '#4a151d'; ctx.beginPath(); ctx.ellipse(2, 10, 88 * cutProgress, 36 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#4a151d'; ctx.beginPath(); ctx.ellipse(2, 10, 88 * cutProgress, 34 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = 'rgba(255, 224, 214, 0.45)'; ctx.lineWidth = 2;
-            for (var rb = -56; rb <= 42; rb += 14) { ctx.beginPath(); ctx.moveTo(rb, -20 * cutProgress); ctx.quadraticCurveTo(rb - 6, 8, rb + 4, 26 * cutProgress); ctx.stroke(); }
+            for (var rb = -56; rb <= 42; rb += 14) { ctx.beginPath(); ctx.moveTo(rb, -18 * cutProgress); ctx.quadraticCurveTo(rb - 6, 8, rb + 4, 26 * cutProgress); ctx.stroke(); }
           }
           if (prepStep === 1) drawRealisticOrgans();
           if (prepStep === 2) {
-            // 提示點擊魚翻面
-            ctx.fillStyle = 'rgba(255, 243, 205, 0.92)'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3;
+            ctx.fillStyle = 'rgba(255, 243, 205, 0.94)'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.roundRect(-78, -22, 156, 44, 22); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#78350f'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('🔄 點擊魚翻面', 0, 6);
           }
         } else {
-          // 翻面後：顯示銀青層疊魚鱗
+          // 翻面後：銀青層疊魚鱗
           for (var i = 0; i < scales.length; i++) {
             var s = scales[i]; if (s.life <= 0) continue;
             ctx.save(); ctx.globalAlpha = Math.max(0, s.life * 0.92); ctx.translate(s.ox, s.oy);
@@ -1395,7 +1428,6 @@
         }
         ctx.restore();
 
-        // 顯示目前選擇的去鱗工具游標
         if (prepStep === 4 && selectedScaleTool) {
           ctx.save();
           ctx.font = Math.round(28 * sf) + 'px sans-serif';
@@ -1407,6 +1439,104 @@
 
         ctx.fillStyle = '#ffffff';
         for (var j = 0; j < saltDots.length; j++) { ctx.beginPath(); ctx.arc(saltDots[j].x, saltDots[j].y, 3.5 * sf, 0, Math.PI * 2); ctx.fill(); }
+      }
+
+      // ===== 美化海鳥 =====
+      function drawCuteSeabird(b) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        var facing = b.vx >= 0 ? 1 : -1;
+        ctx.scale(sf * facing, sf);
+        var flap = Math.sin(b.wing) * 14;
+
+        // 後翼
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-4, -2); ctx.quadraticCurveTo(-20, -24 + flap, -34, -8 + flap); ctx.quadraticCurveTo(-16, -2 + flap * 0.3, -4, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 扇形尾羽
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(-16, 2); ctx.lineTo(-30, -4); ctx.lineTo(-28, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 圓潤白灰身體
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.ellipse(0, 2, 18, 10, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 頭部
+        ctx.beginPath(); ctx.arc(14, -4, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 黃色尖喙
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.moveTo(21, -6); ctx.lineTo(31, -3); ctx.lineTo(21, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 黑亮眼睛
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(17, -6, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(17.6, -6.5, 0.7, 0, Math.PI * 2); ctx.fill();
+        // 前翼
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath(); ctx.moveTo(2, -1); ctx.quadraticCurveTo(-10, -28 + flap, -28, -12 + flap); ctx.quadraticCurveTo(-10, 4 + flap * 0.25, 6, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 翼尖灰羽
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath(); ctx.moveTo(-18, -16 + flap * 0.85); ctx.lineTo(-28, -12 + flap); ctx.lineTo(-16, -6 + flap * 0.5); ctx.closePath(); ctx.fill();
+
+        ctx.restore();
+      }
+
+      // ===== 美化蘭嶼小狗（立耳、長吻、黑鼻、捲尾、跑步四腿） =====
+      function drawCuteDog(dg) {
+        ctx.save();
+        ctx.translate(dg.x, dg.y);
+        var facing = dg.vx >= 0 ? 1 : -1;
+        ctx.scale(sf * facing, sf);
+        var swing = Math.sin(dg.runPhase) * 9;
+
+        // 後腿
+        ctx.strokeStyle = '#9a6035'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 6); ctx.lineTo(-18 - swing, 24);
+        ctx.moveTo(10, 6); ctx.lineTo(14 + swing, 24);
+        ctx.stroke();
+
+        // 捲翹尾巴
+        ctx.strokeStyle = '#c68642'; ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(-22, -4);
+        ctx.quadraticCurveTo(-36, -16 + Math.sin(dg.runPhase) * 4, -28, -24);
+        ctx.stroke();
+
+        // 身體（暖棕毛色＋白胸腹）
+        ctx.fillStyle = '#d49a6a'; ctx.strokeStyle = '#4a2c15'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 24, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fcf6e8';
+        ctx.beginPath(); ctx.ellipse(10, 5, 11, 6, -0.2, 0, Math.PI * 2); ctx.fill();
+
+        // 前腿
+        ctx.strokeStyle = '#b87643'; ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(-12, 8); ctx.lineTo(-10 + swing, 25);
+        ctx.moveTo(12, 8); ctx.lineTo(10 - swing, 25);
+        ctx.stroke();
+
+        // 頭部
+        ctx.fillStyle = '#d49a6a'; ctx.strokeStyle = '#4a2c15'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(20, -12, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 兩隻尖立耳朵
+        ctx.fillStyle = '#9a6035';
+        ctx.beginPath(); ctx.moveTo(13, -21); ctx.lineTo(10, -34); ctx.lineTo(20, -23); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(22, -22); ctx.lineTo(26, -34); ctx.lineTo(29, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // 長吻（淺米色）
+        ctx.fillStyle = '#f5deb3';
+        ctx.beginPath(); ctx.ellipse(31, -9, 9.5, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 黑鼻子
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath(); ctx.arc(38, -11, 3.2, 0, Math.PI * 2); ctx.fill();
+        // 吐出的粉紅小舌頭
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.ellipse(33, -3, 3.2, 4.5, 0.25, 0, Math.PI * 2); ctx.fill();
+        // 眼睛
+        ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(23, -15, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(23.7, -15.7, 0.8, 0, Math.PI * 2); ctx.fill();
+        // 紅色項圈
+        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(11, -3); ctx.lineTo(23, -1); ctx.stroke();
+
+        ctx.restore();
       }
 
       function drawDryScene() {
@@ -1430,22 +1560,8 @@
           ctx.fillStyle = '#fff'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('☔ 棚布已蓋好，魚乾安全！', W / 2, rackY + 46 * sf);
         }
-        for (var k = 0; k < birds.length; k++) {
-          var b = birds[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sf, sf);
-          ctx.fillStyle = '#8d5b4c'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(-6, -2); ctx.lineTo(-26, Math.sin(b.wing) * 10); ctx.moveTo(6, -2); ctx.lineTo(26, Math.sin(b.wing) * 10); ctx.stroke();
-          ctx.restore();
-        }
-        for (var d = 0; d < dogs.length; d++) {
-          var dg = dogs[d]; ctx.save(); ctx.translate(dg.x, dg.y); ctx.scale(sf, sf);
-          ctx.fillStyle = '#c68b59'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(20, -10, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(24, -12, 2.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐕', 0, -24);
-          ctx.restore();
-        }
+        for (var k = 0; k < birds.length; k++) drawCuteSeabird(birds[k]);
+        for (var d = 0; d < dogs.length; d++) drawCuteDog(dogs[d]);
         if (rainEvent) {
           ctx.strokeStyle = 'rgba(224,242,254,0.8)'; ctx.lineWidth = 2;
           for (var rdi = 0; rdi < rainDrops.length; rdi++) { var rd = rainDrops[rdi]; ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 4, rd.y + 18); ctx.stroke(); }
