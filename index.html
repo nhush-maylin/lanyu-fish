@@ -3,46 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・3D 漁夫視角航行捕魚</title>
+  <title>蘭嶼達悟族・吉卜力風 3D 漁夫視角</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1d4e6e; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #7ec8e3; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* HUD */
+    /* 吉卜力繪本風 HUD */
     #hud {
-      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px;
+      position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
       pointer-events: none; z-index: 10;
     }
     .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
-      background: rgba(252, 246, 232, 0.92); color: #264653;
-      border: 2px solid #2b241f; border-radius: 999px;
-      padding: 6px 12px; font-size: 13px; font-weight: 800;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.22); white-space: nowrap;
+      background: rgba(254, 249, 238, 0.92); color: #4a3f35;
+      border: 2px solid #5c4b3c; border-radius: 999px;
+      padding: 6px 13px; font-size: 13px; font-weight: 800;
+      box-shadow: 0 3px 0 rgba(92, 75, 60, 0.25); white-space: nowrap;
     }
-    .pill.zone { background: #ffe599; color: #5c3a00; border-color: #b07d2b; }
-    .pill.boat { background: #d8f3dc; color: #1b4332; border-color: #2d6a4f; }
+    .pill.zone { background: #fff0c2; color: #6e4e0a; border-color: #b88b35; }
+    .pill.boat { background: #dff2e3; color: #2b593c; border-color: #4f8a65; }
     #soundBtn { pointer-events: auto; cursor: pointer; }
 
-    /* 準心與揮網提示 */
+    /* 柔和準心 */
     #crosshair {
-      position: absolute; left: 50%; top: 52%; width: 34px; height: 34px;
+      position: absolute; left: 50%; top: 52%; width: 32px; height: 32px;
       transform: translate(-50%, -50%);
-      border: 2.5px dashed rgba(255, 229, 153, 0.85); border-radius: 50%;
+      border: 2.5px dashed rgba(255, 244, 204, 0.9); border-radius: 50%;
       pointer-events: none; z-index: 8;
-      box-shadow: 0 0 8px rgba(0,0,0,0.25);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
     }
 
-    /* 左下角即時航行地圖 */
+    /* 繪本風小地圖雷達 */
     #minimapWrap {
       position: absolute; left: 12px; bottom: max(12px, env(safe-area-inset-bottom));
       width: 146px; height: 146px;
-      background: rgba(16, 42, 67, 0.82);
-      border: 2.5px solid #fcf6e8; border-radius: 14px;
+      background: rgba(45, 114, 143, 0.85);
+      border: 3px solid #fef9ee; border-radius: 18px;
       overflow: hidden; z-index: 10; pointer-events: none;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      box-shadow: 0 6px 18px rgba(34, 62, 74, 0.35);
     }
     #minimap { width: 100%; height: 100%; display: block; }
 
@@ -53,58 +53,58 @@
     }
     .ctrl-row { display: flex; gap: 6px; }
     .ctrl-btn {
-      width: 48px; height: 48px; border-radius: 14px;
-      background: rgba(252, 246, 232, 0.88); color: #2b241f;
-      border: 2.5px solid #2b241f; font-size: 18px; font-weight: 800;
+      width: 48px; height: 48px; border-radius: 16px;
+      background: rgba(254, 249, 238, 0.9); color: #4a3f35;
+      border: 2.5px solid #5c4b3c; font-size: 18px; font-weight: 800;
       display: flex; justify-content: center; align-items: center;
-      cursor: pointer; box-shadow: 0 3px 0 #2b241f;
+      cursor: pointer; box-shadow: 0 3px 0 #5c4b3c;
     }
-    .ctrl-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2b241f; }
+    .ctrl-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #5c4b3c; }
     #castBtn {
-      width: 108px; height: 46px; border-radius: 999px;
-      background: #b83b3b; color: #fcf6e8; font-size: 15px;
+      width: 116px; height: 46px; border-radius: 999px;
+      background: #c8553d; color: #fef9ee; border-color: #5c2a1e;
+      box-shadow: 0 3px 0 #5c2a1e; font-size: 15px;
     }
 
-    /* 訊息橫幅 */
     #toast {
-      position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
-      background: rgba(43, 36, 31, 0.88); color: #ffe599;
-      padding: 7px 16px; border-radius: 999px;
+      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(74, 63, 53, 0.9); color: #fff0c2;
+      padding: 8px 18px; border-radius: 999px; border: 2px solid #fef9ee;
       font-size: 14px; font-weight: 800; z-index: 15;
       pointer-events: none; opacity: 0; transition: opacity 0.25s;
       white-space: nowrap;
     }
     #toast.show { opacity: 1; }
 
-    /* 開場與結局畫面 */
+    /* 繪本風開場與提示卡片 */
     .overlay {
       position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
-      background: rgba(16, 42, 67, 0.62); backdrop-filter: blur(4px);
+      background: rgba(45, 92, 114, 0.45); backdrop-filter: blur(5px);
       z-index: 30; padding: 16px;
     }
     .overlay.hidden { display: none; }
     .card {
-      background: #fcf6e8; border: 4px solid #2b241f; border-radius: 24px;
-      max-width: 460px; width: 100%; padding: 24px 20px; text-align: center;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.4); position: relative; overflow: hidden;
+      background: #fef9ee; border: 4px solid #5c4b3c; border-radius: 26px;
+      max-width: 460px; width: 100%; padding: 26px 22px; text-align: center;
+      box-shadow: 0 18px 40px rgba(38, 60, 72, 0.35); position: relative; overflow: hidden;
     }
     .tao-stripe {
       position: absolute; left: 0; right: 0; height: 10px;
-      background: repeating-linear-gradient(90deg, #b83b3b 0 20px, #fcf6e8 20px 40px, #2b241f 40px 60px);
+      background: repeating-linear-gradient(90deg, #c8553d 0 20px, #fef9ee 20px 40px, #3b322c 40px 60px);
     }
     .tao-stripe.top { top: 0; } .tao-stripe.bottom { bottom: 0; }
-    .card h1 { margin: 8px 0 4px; font-size: 22px; color: #264653; }
-    .subtitle { font-size: 13px; color: #b83b3b; font-weight: 800; margin-bottom: 10px; }
+    .card h1 { margin: 8px 0 4px; font-size: 22px; color: #2d5e6e; }
+    .subtitle { font-size: 13px; color: #c8553d; font-weight: 800; margin-bottom: 10px; }
     .rules {
-      text-align: left; background: #eef5ee; border: 2px solid #b7d4be;
-      border-radius: 14px; padding: 12px 14px; margin: 10px 0 14px;
-      font-size: 13px; line-height: 1.68; color: #264653;
+      text-align: left; background: #eff7f0; border: 2px solid #b5d6ba;
+      border-radius: 16px; padding: 12px 14px; margin: 10px 0 16px;
+      font-size: 13px; line-height: 1.7; color: #3a4f41;
     }
-    .rules b { color: #b83b3b; }
+    .rules b { color: #c8553d; }
     .btn {
-      background: #b83b3b; color: #fcf6e8; border: 3px solid #2b241f;
+      background: #c8553d; color: #fef9ee; border: 3px solid #5c2a1e;
       border-radius: 999px; font-size: 16px; font-weight: 800;
-      padding: 11px 30px; cursor: pointer; box-shadow: 0 4px 0 #2b241f;
+      padding: 11px 32px; cursor: pointer; box-shadow: 0 4px 0 #5c2a1e;
     }
   </style>
 </head>
@@ -142,15 +142,15 @@
   <div id="startOverlay" class="overlay">
     <div class="card">
       <div class="tao-stripe top"></div>
-      <h1>蘭嶼達悟族・3D 漁夫視角</h1>
-      <div class="subtitle">跨海航行：蘭嶼 → 軍艦岩 → 小蘭嶼 → 菲律賓北部諸島</div>
+      <h1>蘭嶼達悟族・吉卜力風 3D 航海</h1>
+      <div class="subtitle">漁夫第一人稱視角：蘭嶼 → 軍艦岩 → 小蘭嶼 → 菲律賓北部諸島</div>
       <div class="rules">
-        <div><b>• 航行操作</b>：使用 <b>WASD / 方向鍵</b> 或右下角按鈕開船；左下角雷達會顯示真實方位與各島嶼。</div>
-        <div><b>• 揮網捕魚</b>：點擊畫面空白處、按 <b>空白鍵</b> 或右下角<b>「揮網捕魚」</b>捕捉前方的魚！</div>
-        <div><b>• 達悟族魚類分級</b>：男人魚(鬼頭刀/石斑) <b>+3</b>、女人魚(飛魚/白毛) <b>+2</b>、老人魚(蝴蝶魚/角蝶) <b>+1</b>。</div>
-        <div><b>• 海洋禁忌</b>：別抓到<b>黑色海豚</b>，否則海神震怒、扣分並震動船身！滿 <b>10 分</b> 升級<b>大拼板舟</b>。</div>
+        <div><b>• 航行操作</b>：使用 <b>WASD / 方向鍵</b> 或右下角按鈕開船；左下角繪本地圖顯示真實島嶼方位。</div>
+        <div><b>• 揮網捕魚</b>：點擊畫面、按 <b>空白鍵</b> 或右下角<b>「揮網捕魚」</b>捕捉前方的魚！</div>
+        <div><b>• 魚類分級</b>：男人魚(鬼頭刀/石斑) <b>+3</b>、女人魚(飛魚/白毛) <b>+2</b>、老人魚(蝴蝶魚/角蝶) <b>+1</b>。</div>
+        <div><b>• 海洋禁忌</b>：別抓到<b>黑色海豚</b>，否則海神震怒扣分！滿 <b>10 分</b> 升級<b>大拼板舟</b>。</div>
       </div>
-      <button id="startBtn" class="btn" type="button">出海航行</button>
+      <button id="startBtn" class="btn" type="button">揚帆出海</button>
       <div class="tao-stripe bottom"></div>
     </div>
   </div>
@@ -203,6 +203,55 @@
         toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 1800);
       }
 
+      // ===== 建立吉卜力卡通漸層貼圖 (Toon GradientMap) =====
+      function createToonGradient() {
+        var c = document.createElement('canvas'); c.width = 4; c.height = 1;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#707070'; ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = '#b0b0b0'; ctx.fillRect(1, 0, 1, 1);
+        ctx.fillStyle = '#e6e6e6'; ctx.fillRect(2, 0, 1, 1);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(3, 0, 1, 1);
+        var tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter;
+        return tex;
+      }
+      var toonGrad = createToonGradient();
+
+      // ===== 建立吉卜力天空漸層圓頂貼圖 =====
+      function createSkyTexture() {
+        var c = document.createElement('canvas'); c.width = 2; c.height = 256;
+        var ctx = c.getContext('2d');
+        var g = ctx.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0.0, '#2e86c1');   // 深邃夏空藍
+        g.addColorStop(0.38, '#6bb8d9');  // 清透天藍
+        g.addColorStop(0.68, '#bfe3f0');  // 柔和淺藍
+        g.addColorStop(0.86, '#f9ebd2');  // 暖奶油地平線
+        g.addColorStop(1.0, '#8ecae6');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 2, 256);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // ===== 建立達悟船眼貼圖 =====
+      function createBoatEyeTexture() {
+        var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fef9ee'; ctx.fillRect(0, 0, 128, 128);
+        ctx.translate(64, 64);
+        ctx.fillStyle = '#3b322c'; ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9ee'; ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.fill();
+        for (var i = 0; i < 8; i++) {
+          var a = (Math.PI * 2 * i) / 8;
+          ctx.fillStyle = i % 2 === 0 ? '#c8553d' : '#3b322c';
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 16, Math.sin(a) * 16);
+          ctx.lineTo(Math.cos(a - 0.24) * 38, Math.sin(a - 0.24) * 38);
+          ctx.lineTo(Math.cos(a + 0.24) * 38, Math.sin(a + 0.24) * 38);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#3b322c'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+        return new THREE.CanvasTexture(c);
+      }
+
       // ===== Three.js 場景初始化 =====
       var canvas = document.getElementById('gameCanvas');
       var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
@@ -210,54 +259,114 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       var scene = new THREE.Scene();
-      scene.background = new THREE.Color('#7ec8e3');
-      scene.fog = new THREE.Fog('#b5e2f2', 80, 420);
+      scene.fog = new THREE.Fog('#e8f1f0', 110, 480);
 
-      var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 900);
+      var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-      // 燈光
-      var hemiLight = new THREE.HemisphereLight('#fff8e7', '#005f73', 1.15);
+      // 天空穹頂
+      var skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(600, 24, 16),
+        new THREE.MeshBasicMaterial({ map: createSkyTexture(), side: THREE.BackSide })
+      );
+      scene.add(skyDome);
+
+      // 暖陽與柔和環境光
+      var hemiLight = new THREE.HemisphereLight('#fff6e0', '#2a7b88', 1.1);
       scene.add(hemiLight);
-      var sunLight = new THREE.DirectionalLight('#fff3c4', 1.4);
-      sunLight.position.set(120, 180, -80);
+      var sunLight = new THREE.DirectionalLight('#fff0c4', 1.35);
+      sunLight.position.set(140, 200, -100);
       scene.add(sunLight);
 
-      // 3D 海面
-      var seaGeo = new THREE.PlaneGeometry(900, 900, 48, 48);
+      // 太陽圓盤
+      var sunDisc = new THREE.Mesh(
+        new THREE.SphereGeometry(18, 16, 16),
+        new THREE.MeshBasicMaterial({ color: '#fff5cc' })
+      );
+      sunDisc.position.set(220, 210, -240);
+      scene.add(sunDisc);
+
+      // 吉卜力蓬鬆積雨雲
+      var clouds = [];
+      function createGhibliCloud(x, y, z, scale) {
+        var g = new THREE.Group();
+        var mat = new THREE.MeshToonMaterial({ color: '#fffdf7', gradientMap: toonGrad });
+        var puffs = [
+          [0, 0, 0, 11], [10, 2, 1, 9], [-10, -1, 0, 8],
+          [4, 7, -1, 8.5], [-4, 6, 1, 7.5], [16, -2, -1, 6.5]
+        ];
+        puffs.forEach(function(p) {
+          var m = new THREE.Mesh(new THREE.SphereGeometry(p[3], 12, 10), mat);
+          m.position.set(p[0], p[1], p[2]);
+          g.add(m);
+        });
+        g.scale.setScalar(scale);
+        g.position.set(x, y, z);
+        scene.add(g);
+        clouds.push({ mesh: g, speed: 0.6 + Math.random() * 0.7 });
+      }
+      for (var ci = 0; ci < 12; ci++) {
+        createGhibliCloud(
+          (Math.random() - 0.5) * 420,
+          55 + Math.random() * 48,
+          (Math.random() - 0.2) * 520,
+          0.9 + Math.random() * 1.1
+        );
+      }
+
+      // 吉卜力清澈翡翠藍海面
+      var seaGeo = new THREE.PlaneGeometry(1000, 1000, 56, 56);
       seaGeo.rotateX(-Math.PI / 2);
-      var seaMat = new THREE.MeshStandardMaterial({
-        color: '#0077b6', roughness: 0.25, metalness: 0.15, flatShading: true
+      var seaMat = new THREE.MeshToonMaterial({
+        color: '#2e9cb8', gradientMap: toonGrad
       });
       var sea = new THREE.Mesh(seaGeo, seaMat);
       scene.add(sea);
 
-      // ===== 依據真實地圖建立島嶼座標 =====
-      // 座標系：-Z 為北，+Z 為南，+X 為東，-X 為西
+      // 依據真實地圖建立島嶼（改用吉卜力柔和圓潤山巒＋沙灘）
       var islands = [
-        { name: '蘭嶼本島 (東清/紅頭)', x: -25, z: -25, r: 42, h: 28, color: '#40916c', zone: '蘭嶼沿海' },
-        { name: '雙獅岩', x: 8, z: -78, r: 7, h: 12, color: '#5c5552', zone: '雙獅岩海域' },
-        { name: '軍艦岩', x: 52, z: -72, r: 11, h: 16, color: '#4a443f', zone: '軍艦岩海域' },
-        { name: '小蘭嶼', x: 58, z: 62, r: 18, h: 20, color: '#52796f', zone: '小蘭嶼海域' },
-        { name: 'Mahatao', x: 55, z: 165, r: 22, h: 24, color: '#588157', zone: '呂宋海峽北端' },
-        { name: 'Sabtang', x: 18, z: 188, r: 19, h: 20, color: '#606c38', zone: '呂宋海峽' },
-        { name: 'Babuyan Island', x: 64, z: 270, r: 24, h: 26, color: '#386641', zone: '巴布延群島' },
-        { name: 'Babuyan Islands', x: -35, z: 292, r: 28, h: 24, color: '#3a5a40', zone: '菲律賓北部諸島' }
+        { name: '蘭嶼本島 (東清/紅頭)', x: -25, z: -25, r: 42, h: 30, color: '#5fa875', zone: '蘭嶼沿海' },
+        { name: '雙獅岩', x: 8, z: -78, r: 7, h: 12, color: '#7d7468', zone: '雙獅岩海域' },
+        { name: '軍艦岩', x: 52, z: -72, r: 11, h: 16, color: '#6e655b', zone: '軍艦岩海域' },
+        { name: '小蘭嶼', x: 58, z: 62, r: 18, h: 22, color: '#6ab07c', zone: '小蘭嶼海域' },
+        { name: 'Mahatao', x: 55, z: 165, r: 22, h: 25, color: '#74b378', zone: '呂宋海峽北端' },
+        { name: 'Sabtang', x: 18, z: 188, r: 19, h: 21, color: '#82b876', zone: '呂宋海峽' },
+        { name: 'Babuyan Island', x: 64, z: 270, r: 24, h: 27, color: '#5c9e6c', zone: '巴布延群島' },
+        { name: 'Babuyan Islands', x: -35, z: 292, r: 28, h: 24, color: '#63a372', zone: '菲律賓北部諸島' }
       ];
 
       islands.forEach(function(isl) {
         var g = new THREE.Group();
-        var bodyGeo = new THREE.ConeGeometry(isl.r, isl.h, 9);
-        var bodyMat = new THREE.MeshStandardMaterial({ color: isl.color, flatShading: true, roughness: 0.9 });
-        var cone = new THREE.Mesh(bodyGeo, bodyMat);
-        cone.position.y = isl.h * 0.42;
-        g.add(cone);
 
-        // 海岸礁岩基座
-        var baseGeo = new THREE.CylinderGeometry(isl.r * 1.02, isl.r * 1.18, 2.6, 10);
-        var baseMat = new THREE.MeshStandardMaterial({ color: '#d4c5a9', flatShading: true });
-        var base = new THREE.Mesh(baseGeo, baseMat);
-        base.position.y = 0.5;
-        g.add(base);
+        // 柔和圓頂山峰（不再尖銳）
+        var hillGeo = new THREE.SphereGeometry(isl.r, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
+        hillGeo.scale(1, isl.h / isl.r, 1);
+        var hill = new THREE.Mesh(hillGeo, new THREE.MeshToonMaterial({ color: isl.color, gradientMap: toonGrad }));
+        g.add(hill);
+
+        // 副山丘讓輪廓更自然
+        if (isl.r > 14) {
+          var hill2 = new THREE.Mesh(hillGeo, new THREE.MeshToonMaterial({ color: '#4d9164', gradientMap: toonGrad }));
+          hill2.scale.set(0.65, 0.72, 0.65);
+          hill2.position.set(isl.r * 0.35, 0, isl.r * 0.18);
+          g.add(hill2);
+        }
+
+        // 淺沙灘海岸
+        var beach = new THREE.Mesh(
+          new THREE.CylinderGeometry(isl.r * 1.03, isl.r * 1.18, 2.2, 18),
+          new THREE.MeshToonMaterial({ color: '#f2e2c4', gradientMap: toonGrad })
+        );
+        beach.position.y = 0.4;
+        g.add(beach);
+
+        // 海面白色浪花圈
+        var foam = new THREE.Mesh(
+          new THREE.RingGeometry(isl.r * 1.12, isl.r * 1.28, 24),
+          new THREE.MeshBasicMaterial({ color: '#fef9ee', transparent: true, opacity: 0.7, side: THREE.DoubleSide })
+        );
+        foam.rotation.x = -Math.PI / 2;
+        foam.position.y = 0.65;
+        g.add(foam);
 
         g.position.set(isl.x, 0, isl.z);
         scene.add(g);
@@ -267,60 +376,60 @@
       var boatGroup = new THREE.Group();
       scene.add(boatGroup);
 
-      // 船身左側與右側木板（達悟紅白黑配色）
-      var hullMatWhite = new THREE.MeshStandardMaterial({ color: '#fcf6e8', roughness: 0.6 });
-      var hullMatRed = new THREE.MeshStandardMaterial({ color: '#b83b3b', roughness: 0.6 });
-      var hullMatBlack = new THREE.MeshStandardMaterial({ color: '#2b241f', roughness: 0.6 });
+      var hullWhite = new THREE.MeshToonMaterial({ color: '#fef9ee', gradientMap: toonGrad });
+      var hullRed = new THREE.MeshToonMaterial({ color: '#c8553d', gradientMap: toonGrad });
+      var hullDark = new THREE.MeshToonMaterial({ color: '#3b322c', gradientMap: toonGrad });
+      var eyeMat = new THREE.MeshBasicMaterial({ map: createBoatEyeTexture() });
 
-      var prow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 2.4), hullMatWhite);
-      prow.position.set(0, 0.2, -3.2);
-      prow.rotation.x = -0.35;
+      var prow = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 2.5), hullWhite);
+      prow.position.set(0, 0.2, -3.2); prow.rotation.x = -0.35;
       boatGroup.add(prow);
 
-      var prowTip = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.5, 4), hullMatRed);
-      prowTip.position.set(0, 1.15, -4.15);
-      prowTip.rotation.x = -0.5;
+      var prowTip = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.5, 4), hullRed);
+      prowTip.position.set(0, 1.15, -4.15); prowTip.rotation.x = -0.5;
       boatGroup.add(prowTip);
 
-      // 左右舷
-      var leftSide = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 4.2), hullMatBlack);
-      leftSide.position.set(-1.15, 0.15, -1.2);
-      boatGroup.add(leftSide);
-      var rightSide = leftSide.clone(); rightSide.position.x = 1.15;
-      boatGroup.add(rightSide);
+      // 船眼裝飾
+      var eyeL = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), eyeMat);
+      eyeL.position.set(-0.5, 0.38, -2.9); eyeL.rotation.y = -Math.PI / 2;
+      boatGroup.add(eyeL);
+      var eyeR = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), eyeMat);
+      eyeR.position.set(0.5, 0.38, -2.9); eyeR.rotation.y = Math.PI / 2;
+      boatGroup.add(eyeR);
 
-      // 漁網（揮網動畫）
+      var leftSide = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 4.3), hullDark);
+      leftSide.position.set(-1.18, 0.15, -1.2); boatGroup.add(leftSide);
+      var rightSide = leftSide.clone(); rightSide.position.x = 1.18; boatGroup.add(rightSide);
+
+      // 漁網
       var netGroup = new THREE.Group();
-      var netPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 8), new THREE.MeshStandardMaterial({ color: '#c89666' }));
-      netPole.rotation.x = Math.PI / 2;
-      netPole.position.set(0, 0, -1.6);
+      var netPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 8), new THREE.MeshToonMaterial({ color: '#d4a373', gradientMap: toonGrad }));
+      netPole.rotation.x = Math.PI / 2; netPole.position.set(0, 0, -1.6);
       netGroup.add(netPole);
 
-      var netRim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.06, 8, 20), new THREE.MeshStandardMaterial({ color: '#ffe599' }));
-      netRim.position.set(0, 0, -3.4);
-      netRim.rotation.x = Math.PI / 2;
+      var netRim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.06, 8, 20), new THREE.MeshToonMaterial({ color: '#ffe599', gradientMap: toonGrad }));
+      netRim.position.set(0, 0, -3.4); netRim.rotation.x = Math.PI / 2;
       netGroup.add(netRim);
 
       var netMesh = new THREE.Mesh(
         new THREE.CircleGeometry(0.92, 16),
-        new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: '#fef9ee', wireframe: true, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
       );
-      netMesh.position.set(0, 0, -3.4);
-      netMesh.rotation.x = Math.PI / 2;
+      netMesh.position.set(0, 0, -3.4); netMesh.rotation.x = Math.PI / 2;
       netGroup.add(netMesh);
 
       netGroup.position.set(1.05, 0.55, -0.8);
       boatGroup.add(netGroup);
 
-      // ===== 3D 魚類 & 黑色海豚生成 =====
+      // ===== 3D 吉卜力風格魚群與黑色海豚 =====
       var fishTypes = [
-        { id: 'mahi', name: '鬼頭刀(男人魚)', score: 3, color: '#2a9d8f', size: 1.0 },
-        { id: 'grouper', name: '石斑(男人魚)', score: 3, color: '#6b6557', size: 0.95 },
-        { id: 'flying', name: '飛魚(女人魚)', score: 2, color: '#a8dadc', size: 0.85 },
-        { id: 'chub', name: '白毛(女人魚)', score: 2, color: '#c2c9c9', size: 0.8 },
-        { id: 'butterfly', name: '蝴蝶魚(老人魚)', score: 1, color: '#f4d35e', size: 0.7 },
-        { id: 'idol', name: '角蝶(老人魚)', score: 1, color: '#fcf6e8', size: 0.7 },
-        { id: 'dolphin', name: '黑色海豚', score: 0, color: '#1a1a22', size: 1.55 }
+        { id: 'mahi', name: '鬼頭刀(男人魚)', score: 3, color: '#3aa69b', size: 1.0 },
+        { id: 'grouper', name: '石斑(男人魚)', score: 3, color: '#8f8473', size: 0.95 },
+        { id: 'flying', name: '飛魚(女人魚)', score: 2, color: '#a8e0e6', size: 0.85 },
+        { id: 'chub', name: '白毛(女人魚)', score: 2, color: '#d4e0e0', size: 0.8 },
+        { id: 'butterfly', name: '蝴蝶魚(老人魚)', score: 1, color: '#f7d868', size: 0.72 },
+        { id: 'idol', name: '角蝶(老人魚)', score: 1, color: '#fef9ee', size: 0.72 },
+        { id: 'dolphin', name: '黑色海豚', score: 0, color: '#242933', size: 1.55 }
       ];
 
       var activeFishes = [];
@@ -329,55 +438,40 @@
         var isDolphin = Math.random() < 0.16;
         var spec = isDolphin ? fishTypes[6] : fishTypes[Math.floor(Math.random() * 6)];
         var g = new THREE.Group();
-        var body = new THREE.Mesh(
-          new THREE.SphereGeometry(0.65 * spec.size, 10, 8),
-          new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.35 })
-        );
-        body.scale.set(0.55, 0.7, 1.8);
+        var mat = new THREE.MeshToonMaterial({ color: spec.color, gradientMap: toonGrad });
+
+        var body = new THREE.Mesh(new THREE.SphereGeometry(0.65 * spec.size, 12, 10), mat);
+        body.scale.set(0.55, 0.72, 1.85);
         g.add(body);
 
-        // 尾鰭
-        var tail = new THREE.Mesh(new THREE.ConeGeometry(0.55 * spec.size, 0.9 * spec.size, 4), new THREE.MeshStandardMaterial({ color: spec.color }));
-        tail.rotation.x = Math.PI / 2;
-        tail.position.z = -1.25 * spec.size;
+        var tail = new THREE.Mesh(new THREE.ConeGeometry(0.55 * spec.size, 0.9 * spec.size, 4), mat);
+        tail.rotation.x = Math.PI / 2; tail.position.z = -1.25 * spec.size;
         g.add(tail);
 
-        // 飛魚翅膀或海豚背鰭
         if (spec.id === 'flying') {
-          var wingL = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.55), new THREE.MeshStandardMaterial({ color: '#eef5f6' }));
-          wingL.position.set(0, 0.18, 0.1);
-          g.add(wingL);
+          var wingL = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.58), new THREE.MeshToonMaterial({ color: '#f4fbfc', gradientMap: toonGrad }));
+          wingL.position.set(0, 0.18, 0.1); g.add(wingL);
         } else if (spec.id === 'dolphin') {
-          var fin = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 4), new THREE.MeshStandardMaterial({ color: '#111116' }));
-          fin.position.set(0, 0.85, 0);
-          g.add(fin);
+          var fin = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.95, 4), mat);
+          fin.position.set(0, 0.85, 0); g.add(fin);
         }
 
-        // 生成在玩家前方扇形範圍
         var dist = 20 + Math.random() * 24;
-        var angleOffset = (Math.random() - 0.5) * 1.1;
-        var ang = boatYaw + angleOffset;
-        g.position.set(
-          boatX - Math.sin(ang) * dist,
-          0.8 + Math.random() * 2.5,
-          boatZ - Math.cos(ang) * dist
-        );
+        var ang = boatYaw + (Math.random() - 0.5) * 1.1;
+        g.position.set(boatX - Math.sin(ang) * dist, 0.9 + Math.random() * 2.5, boatZ - Math.cos(ang) * dist);
         scene.add(g);
 
         activeFishes.push({
           mesh: g, spec: spec,
-          vx: (Math.random() - 0.5) * 3.5,
-          vz: (Math.random() - 0.5) * 3.5,
-          phase: Math.random() * Math.PI * 2,
-          life: 16
+          vx: (Math.random() - 0.5) * 3.5, vz: (Math.random() - 0.5) * 3.5,
+          phase: Math.random() * Math.PI * 2, life: 16
         });
       }
 
-      // ===== 遊戲狀態與控制 =====
+      // ===== 遊戲控制 =====
       var started = false, paused = false;
-      var boatX = 18, boatZ = -18, boatYaw = -Math.PI; // 一開始面朝南方(往小蘭嶼與菲律賓)，也可轉頭看蘭嶼與軍艦岩
-      var score = 0, bigBoat = false;
-      var netSwing = 0;
+      var boatX = 18, boatZ = -18, boatYaw = -Math.PI;
+      var score = 0, bigBoat = false, netSwing = 0;
       var keys = { up: false, down: false, left: false, right: false };
 
       window.addEventListener('keydown', function(e) {
@@ -404,28 +498,24 @@
       function swingNet() {
         if (netSwing > 0 || !started || paused) return;
         netSwing = 0.45;
-        playTone(420, 0.14, 'sine', 0.12, 220);
+        playTone(460, 0.14, 'sine', 0.12, 240);
 
-        // 判定前方錐形區域是否捕到魚
         var fwdX = -Math.sin(boatYaw), fwdZ = -Math.cos(boatYaw);
         var catchDist = bigBoat ? 18 : 13.5;
 
         for (var i = activeFishes.length - 1; i >= 0; i--) {
           var f = activeFishes[i];
-          var dx = f.mesh.position.x - boatX;
-          var dz = f.mesh.position.z - boatZ;
+          var dx = f.mesh.position.x - boatX, dz = f.mesh.position.z - boatZ;
           var dist = Math.hypot(dx, dz);
           if (dist < catchDist) {
             var dot = (dx / dist) * fwdX + (dz / dist) * fwdZ;
             if (dot > 0.72) {
-              scene.remove(f.mesh);
-              activeFishes.splice(i, 1);
+              scene.remove(f.mesh); activeFishes.splice(i, 1);
 
               if (f.spec.id === 'dolphin') {
-                paused = true;
-                score = Math.max(0, score - 3);
+                paused = true; score = Math.max(0, score - 3);
                 document.getElementById('scorePill').textContent = '分數 ' + score;
-                playTone(140, 0.5, 'sawtooth', 0.2, 55);
+                playTone(150, 0.5, 'sawtooth', 0.18, 60);
                 document.getElementById('penaltyOverlay').classList.remove('hidden');
                 return;
               }
@@ -457,46 +547,32 @@
         for (var i = 0; i < 8; i++) spawnFish();
       });
       document.getElementById('resumeBtn').addEventListener('click', function() {
-        paused = false;
-        document.getElementById('penaltyOverlay').classList.add('hidden');
+        paused = false; document.getElementById('penaltyOverlay').classList.add('hidden');
       });
 
-      // ===== 小地圖繪製 =====
+      // ===== 繪本風小地圖 =====
       var mmCtx = document.getElementById('minimap').getContext('2d');
       function drawMinimap() {
         var W = 146, H = 146;
         mmCtx.clearRect(0, 0, W, H);
-        mmCtx.fillStyle = '#0d2b45';
-        mmCtx.fillRect(0, 0, W, H);
+        mmCtx.fillStyle = '#2d728f'; mmCtx.fillRect(0, 0, W, H);
 
-        // 地圖投影：x: [-100, 120] -> [0, W], z: [-110, 320] -> [0, H]
         function mx(x) { return ((x + 100) / 220) * W; }
         function mz(z) { return ((z + 110) / 430) * H; }
 
         islands.forEach(function(isl) {
-          mmCtx.fillStyle = '#52b788';
-          mmCtx.beginPath();
-          mmCtx.arc(mx(isl.x), mz(isl.z), Math.max(3, isl.r * 0.34), 0, Math.PI * 2);
-          mmCtx.fill();
-          mmCtx.fillStyle = 'rgba(255,255,255,0.78)';
-          mmCtx.font = '8px sans-serif';
-          mmCtx.textAlign = 'center';
+          mmCtx.fillStyle = '#7ec48d';
+          mmCtx.beginPath(); mmCtx.arc(mx(isl.x), mz(isl.z), Math.max(3.5, isl.r * 0.34), 0, Math.PI * 2); mmCtx.fill();
+          mmCtx.fillStyle = '#fef9ee'; mmCtx.font = 'bold 8px sans-serif'; mmCtx.textAlign = 'center';
           mmCtx.fillText(isl.name.split(' ')[0], mx(isl.x), mz(isl.z) - 5);
         });
 
-        // 玩家船隻位置與方向
-        var px = mx(boatX), pz = mz(boatZ);
-        mmCtx.save();
-        mmCtx.translate(px, pz);
-        mmCtx.rotate(-boatYaw);
-        mmCtx.fillStyle = '#ffe599';
-        mmCtx.beginPath();
-        mmCtx.moveTo(0, -6); mmCtx.lineTo(4, 5); mmCtx.lineTo(-4, 5);
-        mmCtx.closePath(); mmCtx.fill();
-        mmCtx.restore();
+        mmCtx.save(); mmCtx.translate(mx(boatX), mz(boatZ)); mmCtx.rotate(-boatYaw);
+        mmCtx.fillStyle = '#ffe599'; mmCtx.strokeStyle = '#5c4b3c'; mmCtx.lineWidth = 1.5;
+        mmCtx.beginPath(); mmCtx.moveTo(0, -6); mmCtx.lineTo(4.5, 5); mmCtx.lineTo(-4.5, 5); mmCtx.closePath();
+        mmCtx.fill(); mmCtx.stroke(); mmCtx.restore();
       }
 
-      // 更新目前所在海域
       function updateZone() {
         var nearest = islands[0], minD = 9999;
         for (var i = 0; i < islands.length; i++) {
@@ -506,24 +582,28 @@
         document.getElementById('zonePill').textContent = '📍 ' + nearest.zone;
       }
 
-      // ===== 主迴圈 =====
       var clock = new THREE.Clock(), elapsed = 0, spawnTimer = 0;
       function animate() {
         requestAnimationFrame(animate);
         var dt = Math.min(0.05, clock.getDelta());
         elapsed += dt;
 
-        // 簡易海浪起伏
+        // 雲朵緩慢飄動
+        for (var c = 0; c < clouds.length; c++) {
+          clouds[c].mesh.position.x += clouds[c].speed * dt;
+          if (clouds[c].mesh.position.x > 260) clouds[c].mesh.position.x = -260;
+        }
+
+        // 溫柔海浪起伏
         var seaPos = sea.geometry.attributes.position;
         for (var i = 0; i < seaPos.count; i++) {
           var x = seaPos.getX(i), z = seaPos.getZ(i);
-          seaPos.setY(i, Math.sin(x * 0.04 + elapsed * 1.4) * 0.55 + Math.cos(z * 0.04 + elapsed * 1.1) * 0.55);
+          seaPos.setY(i, Math.sin(x * 0.035 + elapsed * 1.2) * 0.45 + Math.cos(z * 0.035 + elapsed * 1.0) * 0.45);
         }
         seaPos.needsUpdate = true;
 
         if (started && !paused) {
-          var turnSpeed = 1.65;
-          var moveSpeed = bigBoat ? 18 : 13;
+          var turnSpeed = 1.6, moveSpeed = bigBoat ? 18 : 13;
           if (keys.left) boatYaw += turnSpeed * dt;
           if (keys.right) boatYaw -= turnSpeed * dt;
           if (keys.up) { boatX -= Math.sin(boatYaw) * moveSpeed * dt; boatZ -= Math.cos(boatYaw) * moveSpeed * dt; }
@@ -538,20 +618,18 @@
           for (var j = activeFishes.length - 1; j >= 0; j--) {
             var f = activeFishes[j];
             f.life -= dt; f.phase += dt * 3.5;
-            f.mesh.position.x += f.vx * dt;
-            f.mesh.position.z += f.vz * dt;
-            f.mesh.position.y = Math.max(0.2, 1.2 + Math.sin(f.phase) * 1.4);
+            f.mesh.position.x += f.vx * dt; f.mesh.position.z += f.vz * dt;
+            f.mesh.position.y = Math.max(0.25, 1.3 + Math.sin(f.phase) * 1.4);
             f.mesh.rotation.y = Math.atan2(f.vx, f.vz);
             if (f.life <= 0) { scene.remove(f.mesh); activeFishes.splice(j, 1); }
           }
           updateZone();
         }
 
-        // 更新船體與第一人稱漁夫攝影機
-        var bob = Math.sin(elapsed * 2.2) * 0.18;
+        var bob = Math.sin(elapsed * 2.0) * 0.16;
         boatGroup.position.set(boatX, bob, boatZ);
         boatGroup.rotation.y = boatYaw;
-        boatGroup.rotation.z = Math.sin(elapsed * 1.6) * 0.03;
+        boatGroup.rotation.z = Math.sin(elapsed * 1.4) * 0.025;
 
         if (netSwing > 0) {
           netSwing = Math.max(0, netSwing - dt);
@@ -559,14 +637,12 @@
           netGroup.position.set(1.05 - swingP * 1.05, 0.55 - swingP * 0.25, -0.8 - swingP * 1.2);
           netGroup.rotation.x = -swingP * 0.55;
         } else {
-          netGroup.position.set(1.05, 0.55, -0.8);
-          netGroup.rotation.x = 0;
+          netGroup.position.set(1.05, 0.55, -0.8); netGroup.rotation.x = 0;
         }
 
         camera.position.set(boatX, 2.55 + bob, boatZ);
         camera.rotation.order = 'YXZ';
-        camera.rotation.y = boatYaw;
-        camera.rotation.x = -0.1;
+        camera.rotation.y = boatYaw; camera.rotation.x = -0.1;
 
         drawMinimap();
         renderer.render(scene, camera);
