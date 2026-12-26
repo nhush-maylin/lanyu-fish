@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v15（高分挑戰・漁夫互動對話）</title>
+  <title>蘭嶼達悟族・飛魚季 v16（關卡依序解鎖・曬魚天神幫助）</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -157,10 +157,19 @@
       font-size: 15px; font-weight: 800; padding: 9px 24px; cursor: pointer;
       box-shadow: 0 4px 0 #2b241f; margin: 3px;
     }
-    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b241f; }
+    .btn:active:not(.locked) { transform: translateY(2px); box-shadow: 0 2px 0 #2b241f; }
     .btn.secondary { background: #2d6a4f; }
     .btn.blue { background: #457b9d; }
     .btn.neutral { background: #6c757d; }
+    .btn.locked, .btn:disabled {
+      background: #9ca3af !important;
+      color: #e5e7eb !important;
+      border-color: #4b5563 !important;
+      box-shadow: 0 2px 0 #4b5563 !important;
+      opacity: 0.72;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+    }
     .tip-box {
       background: #fff3cd; border-left: 5px solid #b07d2b;
       padding: 10px 12px; border-radius: 10px; text-align: left;
@@ -240,8 +249,8 @@
         <div class="tool-row" id="toolRow"></div>
         <div class="map-actions">
           <button id="launchCatchBtn" class="btn" type="button">🚣 駕船出海捕魚</button>
-          <button id="goPrepBtn" class="btn secondary" type="button">🔪 寫實殺魚 (5關)</button>
-          <button id="goDryBtn" class="btn blue" type="button">☀️ 曬魚大挑戰 (3關)</button>
+          <button id="goPrepBtn" class="btn secondary locked" type="button" disabled>🔒 寫實殺魚 (5關)</button>
+          <button id="goDryBtn" class="btn blue locked" type="button" disabled>🔒 曬魚大挑戰 (3關)</button>
         </div>
       </div>
     </div>
@@ -371,7 +380,16 @@
       var selectedStageIdx = 0;
       var selectedToolId = 'handnet';
       var clearedStages = {};
+      var prepAllCleared = false;
       try { clearedStages = JSON.parse(localStorage.getItem('lanyu_cleared_v14') || '{}'); } catch (e) {}
+      try { prepAllCleared = localStorage.getItem('lanyu_prep_cleared_v16') === 'true'; } catch (e) {}
+
+      function isAllCatchCleared() {
+        for (var i = 0; i < STAGES.length; i++) {
+          if (!clearedStages[STAGES[i].id]) return false;
+        }
+        return true;
+      }
 
       function getStage() { return STAGES[selectedStageIdx]; }
       function getTool() {
@@ -384,6 +402,21 @@
       var toolRow = document.getElementById('toolRow');
       var selectedStageDesc = document.getElementById('selectedStageDesc');
       var clearedCountText = document.getElementById('clearedCountText');
+      var goPrepBtn = document.getElementById('goPrepBtn');
+      var goDryBtn = document.getElementById('goDryBtn');
+
+      function updateStageLockButtons() {
+        var catchDone = isAllCatchCleared();
+        var prepDone = catchDone && prepAllCleared;
+
+        goPrepBtn.disabled = !catchDone;
+        goPrepBtn.classList.toggle('locked', !catchDone);
+        goPrepBtn.textContent = catchDone ? '🔪 寫實殺魚 (5關)' : '🔒 寫實殺魚 (5關)';
+
+        goDryBtn.disabled = !prepDone;
+        goDryBtn.classList.toggle('locked', !prepDone);
+        goDryBtn.textContent = prepDone ? '☀️ 曬魚大挑戰 (3關)' : '🔒 曬魚大挑戰 (3關)';
+      }
 
       function renderMapUI() {
         mapStage.innerHTML = '';
@@ -403,6 +436,7 @@
           mapStage.appendChild(pin);
         });
         clearedCountText.textContent = '已通關 ' + cCount + ' / 7 漁場';
+        updateStageLockButtons();
 
         var s = getStage();
         selectedStageDesc.textContent = '📍 ' + s.name + '（目標 ' + s.goal + ' 分）：' + s.desc;
@@ -589,10 +623,12 @@
         ensureAudio(); startBgm(); recordEvent('play', '出海：' + getStage().name + '（' + getTool().name + '）');
         mapOverlay.classList.add('hidden'); startCatchStage();
       });
-      document.getElementById('goPrepBtn').addEventListener('click', function() {
+      goPrepBtn.addEventListener('click', function() {
+        if (!isAllCatchCleared()) return;
         ensureAudio(); startBgm(); mapOverlay.classList.add('hidden'); initPrepStage(1);
       });
-      document.getElementById('goDryBtn').addEventListener('click', function() {
+      goDryBtn.addEventListener('click', function() {
+        if (!isAllCatchCleared() || !prepAllCleared) return;
         ensureAudio(); startBgm(); mapOverlay.classList.add('hidden'); initDryStage(1);
       });
 
@@ -700,7 +736,7 @@
         }, 900);
       }
 
-      // ===== 第 2 關：加大魚體寫實殺魚 5 關（內臟依魚身等比放大並收在腹腔內） =====
+      // ===== 第 2 關：加大魚體寫實殺魚 5 關 =====
       var prepStep = 0, cutProgress = 0, organs = [], scales = [], saltDots = [], saltShakes = 0, prepLevel = 1;
       var fishFlipped = false, flipProgress = 0, selectedScaleTool = null;
 
@@ -750,14 +786,16 @@
         hintBanner.textContent = '🔪 第 1 步：沿紅色虛線左右劃開魚肚';
       }
 
-      // ===== 第 3 關：進階曬魚（3 關） =====
+      // ===== 第 3 關：進階曬魚（3 關＋打小鳥小狗集滿20觸發天神幫助） =====
       var dryLevel = 1, rackFish = [], draggingFish = null, birds = [], dogs = [];
       var birdTimer = 1.6, dogTimer = 3.2, dryGoal = 3;
       var rainEvent = false, rainTimer = 0, tarpCovered = false, rainCooldown = 5.5;
+      var critterScore = 0;
 
-      function initDryStage(lvl) {
+      function initDryStage(lvl, keepCritterScore) {
         dryLevel = lvl || 1; phase = 'dry'; draggingFish = null;
         birds = []; dogs = []; rainDrops = [];
+        if (!keepCritterScore) critterScore = 0;
         scaleToolBar.style.display = 'none';
         rainEvent = false; tarpCovered = false; rainTimer = 0; rainCooldown = 4.5;
         tarpBtn.style.display = dryLevel >= 3 ? 'inline-block' : 'none';
@@ -776,14 +814,48 @@
         weatherPill.textContent = '☀️ 烈日';
         updateDryProgress();
         hintBanner.style.display = 'block';
-        hintBanner.textContent = dryLevel === 1 ? '☀️ 掛上木架並趕走海鳥！' : (dryLevel === 2 ? '🐕 小心海鳥叼魚、小狗也會跳起來咬！' : '⛈️ 小心海鳥、小狗與突然下大雨（沒蓋棚會全部失敗！）');
+        hintBanner.textContent = dryLevel === 1 ? '☀️ 掛上木架！打小鳥/小狗滿 20 分獲天神幫助！' : (dryLevel === 2 ? '🐕 小心海鳥與小狗！打滿 20 分自動掛 3 條魚！' : '⛈️ 小心海鳥、小狗與大雨（打滿 20 分獲天神幫助）');
       }
 
       function updateDryProgress() {
         var cnt = 0;
         for (var i = 0; i < rackFish.length; i++) if (rackFish[i].hung && !rackFish[i].stolenBy) cnt++;
-        progressPill.textContent = '🐟 ' + cnt + ' / ' + dryGoal;
+        progressPill.textContent = '🐟 ' + cnt + '/' + dryGoal + ' ｜ 🐾 ' + critterScore + '/20';
         return cnt;
+      }
+
+      function addCritterPoint(x, y) {
+        critterScore += 1;
+        addFloatText(x, y - 34, '擊退 +1（' + critterScore + '/20）', '#fde047');
+        if (critterScore >= 20) {
+          critterScore -= 20;
+          triggerDeityHelp();
+        }
+        updateDryProgress();
+      }
+
+      function triggerDeityHelp() {
+        var rackY = H * 0.36;
+        var hungCount = 0;
+        for (var i = 0; i < rackFish.length && hungCount < 3; i++) {
+          var rf = rackFish[i];
+          if (!rf.hung && !rf.stolenBy) {
+            rf.hung = true;
+            rf.x = rf.slotX;
+            rf.y = rackY + 44 * sf;
+            spawnBurst(rf.x, rf.y - 12, '#fde047', 12);
+            hungCount++;
+          }
+        }
+        flashAlpha = 0.65;
+        playFanfare();
+        addFloatText(W / 2, H * 0.24, '✨ 天神降臨！一次掛上 ' + (hungCount > 0 ? hungCount : 3) + ' 條魚！', '#fef08a');
+        if (updateDryProgress() === dryGoal && !rainEvent) {
+          setTimeout(function() {
+            if (dryLevel < 3) showStageClear('曬魚 Lv.' + dryLevel + ' 完成！', '獲得天神幫助順利完成！下一關難度提升，繼續守護魚乾！', '挑戰 Lv.' + (dryLevel + 1), function() { initDryStage(dryLevel + 1, true); });
+            else { recordEvent('win', '完成曬魚 3 關全破'); phase = 'end'; tarpBtn.style.display = 'none'; hintBanner.style.display = 'none'; endOverlay.classList.remove('hidden'); }
+          }, 520);
+        }
       }
 
       tarpBtn.addEventListener('click', function(e) {
@@ -853,7 +925,9 @@
                 var nextName = prepTargets[prepLevel].name;
                 showStageClear(currentPrep.name + ' 完成！', '處理得非常乾淨！下一關要料理的是 <b>' + nextName + '</b>。', '前往第 ' + (prepLevel + 1) + ' 關', function() { initPrepStage(prepLevel + 1); });
               } else {
-                showStageClear('🎉 5 關殺魚料理全數完成！', '從飛魚、白毛、蝴蝶魚、石斑到鬼頭刀都處理好了，準備進入曬魚挑戰！', '進入曬魚 Lv.1', function() { initDryStage(1); });
+                prepAllCleared = true;
+                try { localStorage.setItem('lanyu_prep_cleared_v16', 'true'); } catch (e) {}
+                showStageClear('🎉 5 關殺魚料理全數完成！', '從飛魚、白毛、蝴蝶魚、石斑到鬼頭刀都處理好了，已解鎖<b>曬魚大挑戰</b>！', '進入曬魚 Lv.1', function() { initDryStage(1, false); });
               }
             } else hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentPrep.salt + '）';
           }
@@ -861,16 +935,20 @@
           for (var j = birds.length - 1; j >= 0; j--) {
             var b = birds[j];
             if (Math.hypot(x - b.x, y - b.y) < 52 * sf) {
-              playChirp(); spawnBurst(b.x, b.y, '#ffe599', 10); addFloatText(b.x, b.y - 18, '趕跑海鳥！', '#fefae0');
-              if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; updateDryProgress(); }
-              birds.splice(j, 1); return;
+              playChirp(); spawnBurst(b.x, b.y, '#ffe599', 10);
+              if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; }
+              birds.splice(j, 1);
+              addCritterPoint(b.x, b.y);
+              return;
             }
           }
           for (var d = dogs.length - 1; d >= 0; d--) {
             var dg = dogs[d];
-            if (Math.hypot(x - dg.x, y - dg.y) < 62 * sf) {
-              playBark(); spawnBurst(dg.x, dg.y, '#fed7aa', 10); addFloatText(dg.x, dg.y - 24, '汪！快跑！', '#fff');
-              dg.scared = true; dg.vx = dg.x > W / 2 ? 260 : -260; return;
+            if (!dg.scared && Math.hypot(x - dg.x, y - dg.y) < 62 * sf) {
+              playBark(); spawnBurst(dg.x, dg.y, '#fed7aa', 10);
+              dg.scared = true; dg.vx = dg.x > W / 2 ? 260 : -260;
+              addCritterPoint(dg.x, dg.y);
+              return;
             }
           }
           if (!tarpCovered) {
@@ -926,7 +1004,7 @@
             if (updateDryProgress() === dryGoal && !rainEvent) {
               setTimeout(function() {
                 playFanfare();
-                if (dryLevel < 3) showStageClear('曬魚 Lv.' + dryLevel + ' 完成！', '下一關難度提升，準備迎接更多搗蛋鬼！', '挑戰 Lv.' + (dryLevel + 1), function() { initDryStage(dryLevel + 1); });
+                if (dryLevel < 3) showStageClear('曬魚 Lv.' + dryLevel + ' 完成！', '下一關難度提升，準備迎接更多搗蛋鬼！', '挑戰 Lv.' + (dryLevel + 1), function() { initDryStage(dryLevel + 1, true); });
                 else { recordEvent('win', '完成曬魚 3 關全破'); phase = 'end'; tarpBtn.style.display = 'none'; hintBanner.style.display = 'none'; endOverlay.classList.remove('hidden'); }
               }, 420);
             }
@@ -961,7 +1039,6 @@
           var st = getStage(), tool = getTool();
           if (reefHitCooldown > 0) reefHitCooldown -= dt;
 
-          // 漁夫偶爾跟玩家閒聊互動
           ambientTimer -= dt;
           if (ambientTimer <= 0 && fisherSpeech.timer <= 0) {
             sayFisher(ambientLines[Math.floor(Math.random() * ambientLines.length)], 2.8, false);
@@ -1048,7 +1125,6 @@
               spawnBurst(f.x, f.y, '#ffe599', 10);
               addFloatText(f.x, f.y - 16, f.spec.name + ' +' + pts, '#ffe599');
 
-              // 漁夫依魚種與進度互動鼓勵
               if (!saidHalfway && catchScore >= Math.floor(catchGoal * 0.5)) {
                 saidHalfway = true;
                 sayFisher('已經一半啦！我們配合得超好！', 2.6, true);
@@ -1072,7 +1148,11 @@
                 recordEvent('win', '通關 ' + st.name);
                 playFanfare();
                 sayFisher('滿載而歸啦！太棒了！', 2.5, true);
-                showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>你可以接著挑戰「5 關寫實殺魚」，或回地圖前往下一個漁場。', '去寫實殺魚！', function() { initPrepStage(1); });
+                if (isAllCatchCleared()) {
+                  showStageClear('🎉 7 大漁場全數捕魚成功！', '恭喜完成所有海域挑戰！現在已解鎖<b>「寫實殺魚 (5關)」</b>！', '去寫實殺魚！', function() { initPrepStage(1); });
+                } else {
+                  showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>請繼續返回地圖完成所有 7 個漁場，才能解鎖「寫實殺魚」關卡喔！', null, null);
+                }
                 return;
               }
               continue;
@@ -1103,7 +1183,7 @@
                     '☔ 曬魚全部失敗！',
                     '突然下大雨來不及蓋<b>遮雨棚布</b>，魚乾全部淋濕報廢、前功盡棄了！<br>請記取教訓，從 <b>曬魚 Lv.1</b> 從頭再來一次吧！',
                     '從頭開始曬魚 Lv.1',
-                    function() { initDryStage(1); }
+                    function() { initDryStage(1, false); }
                   );
                   return;
                 } else {
@@ -1378,7 +1458,6 @@
         ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 14 * sf);
         ctx.fill(); ctx.stroke();
 
-        // 泡泡小尾巴
         var tailX = Math.max(bx - bw / 2 + 16, Math.min(bx + bw / 2 - 16, boat.x));
         ctx.beginPath();
         ctx.moveTo(tailX - 6, by + bh / 2 - 1);
