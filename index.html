@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v9（衛星地圖 7 關・工具・寫實解剖・曬魚挑戰）</title>
+  <title>蘭嶼達悟族・飛魚季 v10（水彩插畫升級・漁夫拼板舟・寫實魚群）</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -27,7 +27,6 @@
       white-space: nowrap; display: flex; align-items: center; gap: 4px;
     }
     .hud-pill.level { background: #ffe599; color: #6c4600; border-color: #b07d2b; }
-    .hud-pill.boat { background: #d8f3dc; color: #1b4332; border-color: #2d6a4f; }
     .hud-pill.weather { background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }
     .hud-btn { pointer-events: auto; cursor: pointer; background: #fcf6e8; }
     #adminBtn { background: #e8eef5; color: #1d3557; border-color: #1d3557; }
@@ -61,7 +60,8 @@
     }
     #mapOverlay.hidden { display: none; }
     #mapHeader {
-      background: #fcf6e8; border-bottom: 4px solid #3a2e25;
+      background: linear-gradient(90deg, rgba(252,246,232,0.96), rgba(245,235,210,0.96)), url('hero.jpg') center/cover;
+      border-bottom: 4px solid #3a2e25;
       padding: max(8px, env(safe-area-inset-top)) 14px 8px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
     }
@@ -272,9 +272,9 @@
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = W * DPR; canvas.height = H * DPR;
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-        SEA_Y = Math.min(H * 0.58, H - 220);
+        SEA_Y = Math.min(H * 0.56, H - 225);
         sf = Math.max(0.78, Math.min(1.15, Math.min(W / 440, H / 640)));
-        boat.y = SEA_Y + 95 * sf;
+        boat.y = SEA_Y + 100 * sf;
         if (boat.x > W - 50) boat.x = W / 2;
       }
 
@@ -291,16 +291,16 @@
 
       // ===== 4 種傳統捕魚工具 =====
       var TOOLS = [
-        { id: 'torch', name: '🔥 火把', sub: '夜間照明・吸飛魚', radiusMul: 0.95, cooldown: 0.30, reachY: 88, bonus: 'flying' },
-        { id: 'handnet', name: '🕸️ 手撈網', sub: '揮網極快・靈活', radiusMul: 0.92, cooldown: 0.18, reachY: 82, bonus: 'fast' },
-        { id: 'drivenet', name: '🥅 追逐網', sub: '網面超大・冷卻慢', radiusMul: 1.38, cooldown: 0.48, reachY: 90, bonus: 'wide' },
-        { id: 'rod', name: '🎣 傳統釣具', sub: '長距離・男人魚+1', radiusMul: 0.80, cooldown: 0.34, reachY: 138, bonus: 'mahi' }
+        { id: 'torch', name: '🔥 火把', sub: '夜間照明・吸飛魚', radiusMul: 0.95, cooldown: 0.30, reachY: 96, bonus: 'flying' },
+        { id: 'handnet', name: '🕸️ 手撈網', sub: '揮網極快・靈活', radiusMul: 0.95, cooldown: 0.18, reachY: 92, bonus: 'fast' },
+        { id: 'drivenet', name: '🥅 追逐網', sub: '網面超大・冷卻慢', radiusMul: 1.38, cooldown: 0.48, reachY: 100, bonus: 'wide' },
+        { id: 'rod', name: '🎣 傳統釣具', sub: '長距離・男人魚+1', radiusMul: 0.85, cooldown: 0.34, reachY: 146, bonus: 'mahi' }
       ];
 
       var selectedStageIdx = 0;
       var selectedToolId = 'handnet';
       var clearedStages = {};
-      try { clearedStages = JSON.parse(localStorage.getItem('lanyu_cleared_v9') || '{}'); } catch (e) {}
+      try { clearedStages = JSON.parse(localStorage.getItem('lanyu_cleared_v10') || '{}'); } catch (e) {}
 
       function getStage() { return STAGES[selectedStageIdx]; }
       function getTool() {
@@ -351,7 +351,7 @@
       }
 
       // ===== 數據後台系統 =====
-      var STATS_KEY = 'lanyu_tao_fish_stats_v9';
+      var STATS_KEY = 'lanyu_tao_fish_stats_v10';
       var CLOUD_KEY = 'lanyu_tao_fish_cloud_url';
       function loadStats() {
         try { var r = localStorage.getItem(STATS_KEY); if (r) return JSON.parse(r); } catch (e) {}
@@ -543,14 +543,14 @@
         nb.onclick = function() { stageOverlay.classList.add('hidden'); if (nextCb) nextCb(); };
       }
 
-      // ===== 第 1 關：7 大漁場捕魚（暗礁/洋流/天氣/禁忌/工具） =====
+      // ===== 第 1 關：7 大漁場捕魚 =====
       var fishCatalog = [
-        { id: 'mahi', name: '鬼頭刀', group: '男人魚', score: 3, r: 28 },
-        { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 25 },
-        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 24 },
-        { id: 'chub', name: '白毛', group: '女人魚', score: 2, r: 23 },
-        { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 21 },
-        { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 21 }
+        { id: 'mahi', name: '鬼頭刀', group: '男人魚', score: 3, r: 30 },
+        { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 28 },
+        { id: 'flying', name: '飛魚', group: '女人魚', score: 2, r: 28 },
+        { id: 'chub', name: '白毛', group: '女人魚', score: 2, r: 25 },
+        { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 23 },
+        { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 23 }
       ];
       var fishes = [], reefs = [], catchScore = 0, catchGoal = 10, spawnTimer = 0;
       var currentForce = 0, currentTimer = 0, weatherState = 'calm', weatherTimer = 0, reefHitCooldown = 0;
@@ -566,7 +566,6 @@
         weatherState = st.weatherMode === 'storm' ? 'storm' : (st.weatherMode === 'windy' ? 'windy' : 'calm');
         weatherTimer = 6;
 
-        // 建立海面暗礁
         for (var i = 0; i < st.reef; i++) {
           reefs.push({ x: W * (0.18 + Math.random() * 0.64), vx: (Math.random() < 0.5 ? 1 : -1) * (18 + Math.random() * 20), r: 26 * sf });
         }
@@ -601,7 +600,7 @@
         }, 900);
       }
 
-      // ===== 第 2 關：寫實魚類解剖（重繪高品質內臟與鱗片） =====
+      // ===== 第 2 關：寫實魚類解剖 =====
       var prepStep = 0, cutProgress = 0, organs = [], scales = [], saltDots = [], saltShakes = 0, prepLevel = 1;
       var prepTargets = [
         { name: '飛魚（女人魚）', scales: 22, salt: 5, id: 'flying' },
@@ -620,7 +619,6 @@
           { key: 'swim', label: '鰾', ox: -10, oy: -9, r: 28, removed: false },
           { key: 'gut', label: '胃腸', ox: -34, oy: 18, r: 26, removed: false }
         ];
-        // 多排層疊真實魚鱗
         scales = [];
         var rows = 4, cols = Math.ceil(currentPrep.scales / rows);
         for (var r = 0; r < rows; r++) {
@@ -640,7 +638,7 @@
         hintBanner.textContent = '🔪 沿紅色虛線左右劃開魚肚';
       }
 
-      // ===== 第 3 關：進階曬魚（3 關：小鳥＋小狗＋突然大雨） =====
+      // ===== 第 3 關：進階曬魚（3 關：小鳥＋小狗＋大雨） =====
       var dryLevel = 1, rackFish = [], draggingFish = null, birds = [], dogs = [];
       var birdTimer = 1.6, dogTimer = 3.2, dryGoal = 3;
       var rainEvent = false, rainTimer = 0, tarpCovered = false, rainCooldown = 5.5;
@@ -733,7 +731,6 @@
             } else hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentPrep.salt + '）';
           }
         } else if (phase === 'dry') {
-          // 趕小鳥
           for (var j = birds.length - 1; j >= 0; j--) {
             var b = birds[j];
             if (Math.hypot(x - b.x, y - b.y) < 52 * sf) {
@@ -742,7 +739,6 @@
               birds.splice(j, 1); return;
             }
           }
-          // 趕小狗
           for (var d = dogs.length - 1; d >= 0; d--) {
             var dg = dogs[d];
             if (Math.hypot(x - dg.x, y - dg.y) < 58 * sf) {
@@ -809,7 +805,7 @@
       canvas.addEventListener('touchmove', function(e) { if (e.touches.length) handleMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener('touchend', handleUp);
 
-      // ===== 繪圖更新 =====
+      // ===== 遊戲更新 =====
       function update(dt) {
         elapsed += dt;
         if (shakeTime > 0) shakeTime -= dt;
@@ -825,7 +821,6 @@
           var st = getStage(), tool = getTool();
           if (reefHitCooldown > 0) reefHitCooldown -= dt;
 
-          // 不穩定天氣切換
           if (st.weatherMode === 'unstable') {
             weatherTimer -= dt;
             if (weatherTimer <= 0) {
@@ -836,7 +831,6 @@
               if (weatherState === 'storm') { playThunder(); flashAlpha = 0.35; addFloatText(W / 2, H * 0.28, '⛈️ 突發雷雨！', '#dbeafe'); }
             }
           }
-          // 洋流方向切換與推動
           if (st.current > 0) {
             currentTimer -= dt;
             if (currentTimer <= 0) { currentForce = -currentForce; currentTimer = 5; }
@@ -845,11 +839,10 @@
           var dir = 0; if (keys.left) dir -= 1; if (keys.right) dir += 1;
           boat.x += dir * boat.speed * dt;
           boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, boat.x));
-          boat.tilt = Math.sin(elapsed * (weatherState === 'storm' ? 4.8 : 3.0)) * (weatherState === 'storm' ? 0.08 : 0.04) + dir * 0.04;
+          boat.tilt = Math.sin(elapsed * (weatherState === 'storm' ? 4.8 : 3.0)) * (weatherState === 'storm' ? 0.08 : 0.035) + dir * 0.035;
           if (boat.netTimer > 0) boat.netTimer -= dt;
           if (boat.netCooldown > 0) boat.netCooldown -= dt;
 
-          // 暗礁移動與碰撞
           for (var rf = 0; rf < reefs.length; rf++) {
             var re = reefs[rf];
             re.x += re.vx * dt;
@@ -862,7 +855,6 @@
             }
           }
 
-          // 雨滴
           if (weatherState === 'storm') {
             for (var rdi = 0; rdi < 3; rdi++) rainDrops.push({ x: Math.random() * W, y: -10, vy: 580 + Math.random() * 140 });
             for (var rdj = rainDrops.length - 1; rdj >= 0; rdj--) { rainDrops[rdj].y += rainDrops[rdj].vy * dt; rainDrops[rdj].x -= 90 * dt; if (rainDrops[rdj].y > H) rainDrops.splice(rdj, 1); }
@@ -872,14 +864,14 @@
           if (spawnTimer <= 0) {
             var isDolphin = Math.random() < st.dolphinRate;
             var spec;
-            if (isDolphin) spec = { id: 'dolphin', name: '海豚', score: 0, r: 28 };
-            else if (tool.id === 'torch' && Math.random() < 0.48) spec = fishCatalog[2]; // 火把吸飛魚
+            if (isDolphin) spec = { id: 'dolphin', name: '海豚', score: 0, r: 30 };
+            else if (tool.id === 'torch' && Math.random() < 0.48) spec = fishCatalog[2];
             else spec = fishCatalog[Math.floor(Math.random() * fishCatalog.length)];
 
             var fromLeft = Math.random() < 0.5;
             var spdM = 1 + (st.id - 1) * 0.08 + (weatherState === 'windy' ? 0.15 : 0);
             fishes.push({
-              x: fromLeft ? -40 : W + 40, y: SEA_Y + 34 * sf,
+              x: fromLeft ? -45 : W + 45, y: SEA_Y + 34 * sf,
               vx: (fromLeft ? 1 : -1) * (175 + Math.random() * 70) * spdM * sf,
               vy: -(335 + Math.random() * 75) * spdM * sf, gravity: 340 * sf,
               r: spec.r * sf, wing: Math.random() * 6, spec: spec
@@ -889,13 +881,13 @@
           }
 
           var netOn = boat.netTimer > 0;
-          var bScale = sf * (boat.big ? 1.2 : 1.0);
+          var bScale = sf * (boat.big ? 1.15 : 1.0);
           var netVisualR = 68 * tool.radiusMul * bScale;
           var netX = boat.x, netY = boat.y - tool.reachY * bScale;
 
           for (var k = fishes.length - 1; k >= 0; k--) {
             var f = fishes[k]; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.gravity * dt; f.wing += dt * 16;
-            if (netOn && Math.hypot(f.x - netX, f.y - netY) <= netVisualR * 0.9) {
+            if (netOn && Math.hypot(f.x - netX, f.y - netY) <= netVisualR * 0.92) {
               if (f.spec.id === 'dolphin') { fishes.splice(k, 1); triggerDolphinPenalty(); return; }
               var pts = f.spec.score + (tool.id === 'rod' && f.spec.group === '男人魚' ? 1 : 0);
               catchScore += pts;
@@ -906,7 +898,7 @@
               progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
               if (catchScore >= catchGoal) {
                 clearedStages[st.id] = true;
-                try { localStorage.setItem('lanyu_cleared_v9', JSON.stringify(clearedStages)); } catch (e) {}
+                try { localStorage.setItem('lanyu_cleared_v10', JSON.stringify(clearedStages)); } catch (e) {}
                 recordEvent('win', '通關 ' + st.name);
                 playFanfare();
                 showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>你可以接著練習「寫實殺魚」，或回地圖挑戰下一個漁場。', '去寫實殺魚！', function() { initPrepStage(1); });
@@ -921,7 +913,6 @@
             var s = scales[m]; if (s.removed && s.life > 0) { s.ox += s.vx * dt * 0.55; s.oy += s.vy * dt * 0.55; s.vy += 280 * dt; s.life -= dt * 1.3; }
           }
         } else if (phase === 'dry') {
-          // 突然大雨事件（Lv.3）
           if (dryLevel >= 3) {
             if (!rainEvent) {
               rainCooldown -= dt;
@@ -935,7 +926,6 @@
               for (var rj = rainDrops.length - 1; rj >= 0; rj--) { rainDrops[rj].y += rainDrops[rj].vy * dt; if (rainDrops[rj].y > H) rainDrops.splice(rj, 1); }
               if (rainTimer <= 0) {
                 if (!tarpCovered) {
-                  // 沒蓋棚布，魚乾全部淋濕掉回地上
                   for (var fi = 0; fi < rackFish.length; fi++) {
                     if (rackFish[fi].hung) { rackFish[fi].hung = false; rackFish[fi].x = rackFish[fi].homeX; rackFish[fi].y = rackFish[fi].homeY; }
                   }
@@ -948,7 +938,6 @@
               }
             }
           }
-          // 小鳥
           birdTimer -= dt;
           if (birdTimer <= 0 && birds.length < 1 + Math.floor(dryLevel * 0.7)) {
             var bl = Math.random() < 0.5, tgt = null;
@@ -966,21 +955,17 @@
             if (b.carrying) { b.carrying.x = b.x; b.carrying.y = b.y + 18 * sf; }
             if (b.x < -70 || b.x > W + 70 || b.y < -70) { if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; updateDryProgress(); } birds.splice(n, 1); }
           }
-          // 小狗（Lv.2 以上）
           if (dryLevel >= 2) {
             dogTimer -= dt;
             if (dogTimer <= 0 && dogs.length < 1) {
-              var dl = Math.random() < 0.5;
-              var dtgt = null;
+              var dl = Math.random() < 0.5, dtgt = null;
               for (var dxi = 0; dxi < rackFish.length; dxi++) if (rackFish[dxi].hung && !rackFish[dxi].stolenBy) { dtgt = rackFish[dxi]; break; }
-              if (dtgt) {
-                dogs.push({ x: dl ? -40 : W + 40, y: H * 0.68, vx: (dl ? 1 : -1) * 95 * sf, jump: 0, target: dtgt, scared: false });
-              }
+              if (dtgt) dogs.push({ x: dl ? -40 : W + 40, y: H * 0.68, vx: (dl ? 1 : -1) * 95 * sf, jump: 0, target: dtgt, scared: false });
               dogTimer = 4.2 - dryLevel * 0.5;
             }
             for (var di = dogs.length - 1; di >= 0; di--) {
               var dg = dogs[di];
-              if (dg.scared) { dg.x += dg.vx * dt; }
+              if (dg.scared) dg.x += dg.vx * dt;
               else if (dg.target && dg.target.hung && !tarpCovered) {
                 var ddx = dg.target.x - dg.x;
                 if (Math.abs(ddx) > 16) dg.x += Math.sign(ddx) * 105 * sf * dt;
@@ -993,51 +978,251 @@
                     dg.scared = true; dg.vx = dg.x > W / 2 ? 220 : -220; dg.y = H * 0.68;
                   }
                 }
-              } else { dg.x += dg.vx * dt; }
+              } else dg.x += dg.vx * dt;
               if (dg.x < -80 || dg.x > W + 80) dogs.splice(di, 1);
             }
           }
         }
       }
 
-      // ===== 寫實繪圖函式 =====
+      // ===== 美化寫實魚群（參考水彩插畫與實拍飛魚） =====
       function drawRealisticFish(id, r, wing) {
-        ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 1.4;
+        ctx.save();
+        ctx.strokeStyle = '#1f2933';
+        ctx.lineWidth = 1.4;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
         if (id === 'dolphin') {
-          ctx.fillStyle = '#1a1c24';
-          ctx.beginPath(); ctx.moveTo(-4, -r * 0.32); ctx.quadraticCurveTo(-14, -r * 0.95, -20, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.55, -2, 2.8, 0, Math.PI * 2); ctx.fill();
+          var dg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.45);
+          dg.addColorStop(0, '#111827'); dg.addColorStop(0.55, '#1f2937'); dg.addColorStop(1, '#4b5563');
+          ctx.fillStyle = dg;
+          // 背鰭
+          ctx.beginPath(); ctx.moveTo(-4, -r * 0.28); ctx.quadraticCurveTo(-15, -r * 1.0, -24, -r * 0.24); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 尾鰭
+          ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.38, -r * 0.45); ctx.quadraticCurveTo(-r * 1.2, 0, -r * 1.38, r * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 身體
+          ctx.beginPath(); ctx.moveTo(r * 1.15, 0.04 * r);
+          ctx.quadraticCurveTo(r * 0.85, -r * 0.36, 0, -r * 0.42);
+          ctx.quadraticCurveTo(-r * 0.72, -r * 0.36, -r * 0.95, 0);
+          ctx.quadraticCurveTo(-r * 0.72, r * 0.32, r * 0.2, r * 0.34);
+          ctx.quadraticCurveTo(r * 0.85, r * 0.28, r * 1.15, 0.04 * r);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 胸鰭
+          ctx.beginPath(); ctx.moveTo(r * 0.25, r * 0.14); ctx.quadraticCurveTo(r * 0.05, r * 0.62, -r * 0.28, r * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 亮眼
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.06, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.06, 1.3, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'flying') {
-          var fg = ctx.createLinearGradient(0, -r * 0.38, 0, r * 0.38);
-          fg.addColorStop(0, '#1f363d'); fg.addColorStop(0.5, '#709fb0'); fg.addColorStop(1, '#eef5f6');
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          var wf = Math.sin(wing || 0) * 5;
-          ctx.fillStyle = 'rgba(184, 212, 220, 0.85)';
-          ctx.beginPath(); ctx.moveTo(r * 0.35, -2); ctx.quadraticCurveTo(-r * 0.4, -r * 1.35 + wf, -r * 1.05, -r * 1.15 + wf); ctx.lineTo(-r * 0.2, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.65, -2, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.68, -2, 1.6, 0, Math.PI * 2); ctx.fill();
+          var wf = Math.sin(wing || 0) * 6;
+          // 尾鰭（深色不對稱大叉尾）
+          ctx.fillStyle = '#2d4659';
+          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.48, -r * 0.46); ctx.lineTo(-r * 1.12, 0.04 * r); ctx.lineTo(-r * 1.52, r * 0.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 背鰭
+          ctx.fillStyle = 'rgba(71, 108, 130, 0.88)';
+          ctx.beginPath(); ctx.moveTo(-r * 0.28, -r * 0.22); ctx.lineTo(-r * 0.56, -r * 0.62); ctx.lineTo(-r * 0.72, -r * 0.16); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 流線銀藍魚身
+          var fg = ctx.createLinearGradient(0, -r * 0.34, 0, r * 0.34);
+          fg.addColorStop(0, '#0f2c44'); fg.addColorStop(0.32, '#4f86a8'); fg.addColorStop(0.62, '#dbeafe'); fg.addColorStop(1, '#f8fafc');
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.moveTo(r * 1.12, 0);
+          ctx.quadraticCurveTo(r * 0.62, -r * 0.34, -r * 0.2, -r * 0.26);
+          ctx.lineTo(-r * 0.92, -r * 0.1); ctx.lineTo(-r * 0.92, r * 0.12);
+          ctx.quadraticCurveTo(-r * 0.1, r * 0.32, r * 0.72, r * 0.24);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 細緻鱗片交叉反光
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.7;
+          for (var sx = -r * 0.65; sx < r * 0.52; sx += 5.5) {
+            ctx.beginPath(); ctx.moveTo(sx, -r * 0.12); ctx.lineTo(sx - 4, r * 0.12); ctx.stroke();
+          }
+          // 透明寬大胸鰭（飛魚翼）+ 鰭條
+          ctx.strokeStyle = '#1f364d'; ctx.lineWidth = 1.1;
+          var wg = ctx.createLinearGradient(r * 0.4, 0, -r * 1.1, -r * 1.4);
+          wg.addColorStop(0, 'rgba(186, 230, 253, 0.92)'); wg.addColorStop(1, 'rgba(224, 242, 254, 0.45)');
+          ctx.fillStyle = wg;
+          ctx.beginPath(); ctx.moveTo(r * 0.42, -r * 0.02);
+          ctx.quadraticCurveTo(-r * 0.2, -r * 1.45 + wf, -r * 1.12, -r * 1.18 + wf);
+          ctx.quadraticCurveTo(-r * 0.55, -r * 0.42 + wf * 0.4, r * 0.1, r * 0.08);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(30, 58, 95, 0.55)'; ctx.lineWidth = 0.8;
+          for (var ray = 0; ray < 5; ray++) {
+            ctx.beginPath(); ctx.moveTo(r * 0.36, -r * 0.02); ctx.lineTo(-r * (0.45 + ray * 0.14), -r * (0.62 + ray * 0.13) + wf * 0.7); ctx.stroke();
+          }
+          // 大眼睛與高光
+          ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.04, 4.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(r * 0.74, -r * 0.04, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(r * 0.77, -r * 0.09, 1.0, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'mahi') {
-          var mg = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.42);
-          mg.addColorStop(0, '#2a6f97'); mg.addColorStop(0.55, '#e9d8a6'); mg.addColorStop(1, '#faf9f5');
-          ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.1, r * 0.38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.08, 3.2, 0, Math.PI * 2); ctx.fill();
+          // 鬼頭刀（藍綠背→金黃側→亮藍點）
+          ctx.fillStyle = '#d4a017';
+          ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.45, -r * 0.48); ctx.lineTo(-r * 1.12, 0); ctx.lineTo(-r * 1.45, r * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1d7874';
+          ctx.beginPath(); ctx.moveTo(r * 0.75, -r * 0.42); ctx.quadraticCurveTo(0, -r * 0.66, -r * 0.85, -r * 0.24); ctx.lineTo(-r * 0.8, -r * 0.08); ctx.lineTo(r * 0.72, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
+          var mg = ctx.createLinearGradient(0, -r * 0.48, 0, r * 0.44);
+          mg.addColorStop(0, '#0b5c7a'); mg.addColorStop(0.32, '#2a9d8f'); mg.addColorStop(0.65, '#f4d35e'); mg.addColorStop(1, '#fefae0');
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.moveTo(r * 1.05, r * 0.08);
+          ctx.quadraticCurveTo(r * 1.08, -r * 0.46, r * 0.55, -r * 0.46);
+          ctx.quadraticCurveTo(-r * 0.35, -r * 0.36, -r * 0.95, 0);
+          ctx.quadraticCurveTo(-r * 0.2, r * 0.38, r * 0.88, r * 0.32);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          for (var sp = 0; sp < 6; sp++) { ctx.beginPath(); ctx.arc(r * (0.45 - sp * 0.2), -r * 0.12 + (sp % 2) * 5, 1.8, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.74, -r * 0.06, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.76, -r * 0.06, 1.8, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'grouper') {
-          ctx.fillStyle = '#6b6557'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.98, r * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.1, 3.2, 0, Math.PI * 2); ctx.fill();
+          // 石斑（橄欖褐斑駁花紋＋圓尾）
+          ctx.fillStyle = '#5c5346';
+          ctx.beginPath(); ctx.moveTo(-r * 0.82, -r * 0.18); ctx.quadraticCurveTo(-r * 1.38, 0, -r * 0.82, r * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.38); ctx.lineTo(r * 0.0, -r * 0.58); ctx.lineTo(-r * 0.32, -r * 0.54); ctx.lineTo(-r * 0.65, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
+          var grp = ctx.createLinearGradient(0, -r * 0.44, 0, r * 0.44);
+          grp.addColorStop(0, '#4a4337'); grp.addColorStop(0.5, '#7c705d'); grp.addColorStop(1, '#cfc2ad');
+          ctx.fillStyle = grp;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.98, r * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(242, 233, 216, 0.55)';
+          ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.08, 4.5, 0, Math.PI * 2); ctx.arc(r * 0.12, r * 0.12, 4, 0, Math.PI * 2); ctx.arc(r * 0.28, -r * 0.14, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.08, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.08, 1.8, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'chub') {
-          ctx.fillStyle = '#c9d4d6'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.28, -r * 0.36); ctx.lineTo(-r * 1.05, 0); ctx.lineTo(-r * 1.28, r * 0.36); ctx.closePath(); ctx.fill(); ctx.stroke();
+          var cg = ctx.createLinearGradient(0, -r * 0.42, 0, r * 0.42);
+          cg.addColorStop(0, '#64748b'); cg.addColorStop(0.5, '#cbd5e1'); cg.addColorStop(1, '#f8fafc');
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.94, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.56, -r * 0.06, 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.58, -r * 0.06, 1.5, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'butterfly') {
-          ctx.fillStyle = '#f4d35e'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.76, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath(); ctx.moveTo(-r * 0.7, 0); ctx.lineTo(-r * 1.1, -r * 0.34); ctx.lineTo(-r * 1.1, r * 0.34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          var bg = ctx.createRadialGradient(0, 0, 4, 0, 0, r);
+          bg.addColorStop(0, '#fef08a'); bg.addColorStop(1, '#eab308');
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.78, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#1e1b18'; ctx.fillRect(r * 0.2, -r * 0.56, r * 0.18, r * 1.12);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.44, -r * 0.12, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.45, -r * 0.12, 1.4, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = '#fcf6e8'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.28, -r * 0.6, r * 0.24, r * 1.2);
-          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.14, -r * 0.54, r * 0.22, r * 1.08);
+          // 角蝶
+          ctx.fillStyle = '#fcf6e8';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.55); ctx.quadraticCurveTo(-r * 0.6, -r * 1.45, -r * 1.15, -r * 1.1); ctx.lineTo(-r * 0.2, -r * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.76, r * 0.66, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.28, -r * 0.58, r * 0.24, r * 1.16);
+          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.14, -r * 0.52, r * 0.22, r * 1.04);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.45, -r * 0.1, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.46, -r * 0.1, 1.4, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.restore();
       }
 
-      // 寫實魚類內臟（鰓弓纖維/珍珠色魚鰾/暗紅肝臟/翡翠綠膽囊/盤繞胃腸）
+      // ===== 繪製傳統達悟族拼板舟＋戴錐帽漁夫（參考水彩插畫） =====
+      function drawTaoBoatAndFisherman(tool, bScale) {
+        ctx.save();
+        ctx.translate(boat.x, boat.y);
+        ctx.scale(bScale, bScale);
+        ctx.rotate(boat.tilt);
+
+        var swing = boat.netTimer > 0 ? Math.sin((boat.netTimer / 0.34) * Math.PI) * 0.26 : 0;
+
+        // 左側木槳（斜靠在船緣）
+        ctx.strokeStyle = '#6c492c'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-42, -16); ctx.lineTo(-96, 12); ctx.stroke();
+        ctx.fillStyle = '#8b5e34'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(-102, 16, 14, 6, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // ===== 漁夫（傳統錐形編織帽＋藍白條紋背心＋白色丁字褲＋護腕） =====
+        ctx.save();
+        ctx.translate(-4, -18);
+        // 雙腿
+        ctx.strokeStyle = '#b97c52'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-12, 14); ctx.lineTo(-18, 36); ctx.moveTo(10, 14); ctx.lineTo(14, 36); ctx.stroke();
+        // 白色丁字褲（Kalit）
+        ctx.fillStyle = '#fcf6e8'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(-17, 4, 34, 13, 4); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-6, 15); ctx.lineTo(6, 15); ctx.lineTo(2, 26); ctx.lineTo(-2, 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // 藍白條紋背心（Talo'od）
+        ctx.fillStyle = '#336699'; ctx.strokeStyle = '#1f2933'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-17, -26); ctx.lineTo(17, -26); ctx.lineTo(19, 8); ctx.lineTo(-19, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-11, -25, 4, 32); ctx.fillRect(-2, -25, 4, 32); ctx.fillRect(7, -25, 4, 32);
+
+        // 左臂與右臂（含白色護腕）
+        ctx.strokeStyle = '#b97c52'; ctx.lineWidth = 8.5;
+        ctx.beginPath(); ctx.moveTo(-16, -20); ctx.lineTo(-28, -4); ctx.lineTo(-12, 2 - swing * 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(16, -20); ctx.lineTo(30, -14 - swing * 26); ctx.lineTo(14, -22 - swing * 32); ctx.stroke();
+        // 白色護腕
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-18, -1); ctx.lineTo(-11, 2 - swing * 18); ctx.moveTo(19, -19 - swing * 26); ctx.lineTo(13, -22 - swing * 30); ctx.stroke();
+
+        // 頭部
+        ctx.fillStyle = '#a86c43'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, -34, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 達悟族傳統錐形編織帽
+        var hatG = ctx.createLinearGradient(-32, -40, 32, -40);
+        hatG.addColorStop(0, '#c8b08a'); hatG.addColorStop(0.5, '#ede0c4'); hatG.addColorStop(1, '#a68c64');
+        ctx.fillStyle = hatG; ctx.strokeStyle = '#3a2e25'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, -64); ctx.lineTo(-34, -36); ctx.quadraticCurveTo(0, -30, 34, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 帽紋
+        ctx.strokeStyle = 'rgba(74, 53, 32, 0.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-14, -50); ctx.lineTo(14, -50); ctx.moveTo(-24, -42); ctx.lineTo(24, -42); ctx.stroke();
+        ctx.restore();
+
+        // ===== 手持捕魚工具（隨揮動擺動） =====
+        var nr = (boat.netTimer > 0 ? 68 : 38) * tool.radiusMul;
+        var ny = -tool.reachY;
+        ctx.strokeStyle = '#8b5e34'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(12, -36 - swing * 28); ctx.lineTo(0, ny + nr * 0.45); ctx.stroke();
+
+        if (tool.id === 'torch') {
+          // 火把火焰
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, ny + 18, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, ny + 14, 9, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = boat.netTimer > 0 ? 'rgba(255,244,204,0.40)' : 'rgba(255,255,255,0.18)';
+        ctx.strokeStyle = boat.netTimer > 0 ? '#fde047' : '#fcf6e8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, ny, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 網格線
+        ctx.strokeStyle = 'rgba(252,246,232,0.5)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-nr * 0.6, ny); ctx.lineTo(nr * 0.6, ny);
+        ctx.moveTo(0, ny - nr * 0.6); ctx.lineTo(0, ny + nr * 0.6);
+        ctx.stroke();
+
+        // ===== 傳統精緻拼板舟（Tatala） =====
+        ctx.beginPath();
+        ctx.moveTo(-92, -46); // 左高船首
+        ctx.quadraticCurveTo(-78, 16, -46, 26);
+        ctx.lineTo(46, 26);
+        ctx.quadraticCurveTo(78, 16, 92, -46); // 右高船尾
+        ctx.quadraticCurveTo(68, -6, 44, -6);
+        ctx.lineTo(-44, -6);
+        ctx.closePath();
+        ctx.fillStyle = '#fcf6e8'; ctx.fill();
+        ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 3; ctx.stroke();
+
+        // 紅磚色船底與黑線條
+        ctx.fillStyle = '#b83b3b';
+        ctx.beginPath();
+        ctx.moveTo(-60, 12); ctx.lineTo(60, 12); ctx.quadraticCurveTo(54, 24, 44, 26); ctx.lineTo(-44, 26); ctx.quadraticCurveTo(-54, 24, -60, 12);
+        ctx.closePath(); ctx.fill();
+
+        // 船身中央幾何黑紅三角波浪帶
+        ctx.fillStyle = '#2b241f';
+        for (var tx = -42; tx <= 34; tx += 12) {
+          ctx.beginPath(); ctx.moveTo(tx, 10); ctx.lineTo(tx + 6, 1); ctx.lineTo(tx + 12, 10); ctx.closePath(); ctx.fill();
+        }
+        // 船眼紋（Mata no tatara）
+        [-58, 58].forEach(function(ex) {
+          ctx.fillStyle = '#fcf6e8'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(ex, -2, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#b83b3b'; ctx.beginPath(); ctx.arc(ex, -2, 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1f2933'; ctx.beginPath(); ctx.arc(ex, -2, 2.4, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      // 寫實魚類內臟
       function drawRealisticOrgans() {
         for (var i = 0; i < organs.length; i++) {
           var og = organs[i]; if (og.removed) continue;
@@ -1082,19 +1267,41 @@
 
       function drawCatchScene() {
         var st = getStage(), tool = getTool();
+        // 水彩天空漸層
         var sky = ctx.createLinearGradient(0, 0, 0, SEA_Y);
         if (st.isNight) { sky.addColorStop(0, '#0b192c'); sky.addColorStop(1, '#1e3a5f'); }
         else if (weatherState === 'storm') { sky.addColorStop(0, '#334155'); sky.addColorStop(1, '#64748b'); }
-        else { sky.addColorStop(0, '#5a99c2'); sky.addColorStop(1, '#f7e5d2'); }
+        else { sky.addColorStop(0, '#5a9ec4'); sky.addColorStop(0.65, '#cfe7ec'); sky.addColorStop(1, '#fae8d4'); }
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SEA_Y);
 
+        // 柔和遠山與蘭嶼海岸剪影
+        ctx.fillStyle = st.isNight ? 'rgba(15, 23, 42, 0.7)' : 'rgba(92, 130, 118, 0.58)';
+        ctx.beginPath();
+        ctx.moveTo(0, SEA_Y);
+        ctx.quadraticCurveTo(W * 0.14, SEA_Y - 82 * sf, W * 0.34, SEA_Y - 38 * sf);
+        ctx.quadraticCurveTo(W * 0.52, SEA_Y - 68 * sf, W * 0.68, SEA_Y - 12 * sf);
+        ctx.lineTo(W * 0.68, SEA_Y); ctx.closePath(); ctx.fill();
+
+        // 水彩海洋漸層
         var sea = ctx.createLinearGradient(0, SEA_Y, 0, H);
-        sea.addColorStop(0, st.isNight ? '#1b4965' : '#4fa3c2'); sea.addColorStop(1, '#0f2d42');
+        sea.addColorStop(0, st.isNight ? '#1b4965' : '#4ea5bd'); sea.addColorStop(1, '#113248');
         ctx.fillStyle = sea; ctx.fillRect(0, SEA_Y, W, H - SEA_Y);
+
+        // 動態浪花白線
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.2;
+        for (var w = 0; w < 3; w++) {
+          var wy = SEA_Y + (14 + w * 26) * sf;
+          ctx.beginPath();
+          for (var wx = 0; wx <= W; wx += 40) {
+            var yoff = Math.sin(wx * 0.02 + elapsed * 2.2 + w) * 4;
+            if (wx === 0) ctx.moveTo(wx, wy + yoff); else ctx.lineTo(wx, wy + yoff);
+          }
+          ctx.stroke();
+        }
 
         // 洋流線條提示
         if (st.current > 0) {
-          ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)'; ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)'; ctx.lineWidth = 3;
           var dirSign = Math.sign(currentForce) || 1;
           for (var c = 0; c < 4; c++) {
             var cy = SEA_Y + 34 * sf + c * 38 * sf;
@@ -1123,34 +1330,20 @@
 
         // 火把夜光錐
         if (st.isNight && tool.id === 'torch') {
-          var grad = ctx.createRadialGradient(boat.x, boat.y - 60, 10, boat.x, boat.y - 60, 210 * sf);
-          grad.addColorStop(0, 'rgba(255, 224, 130, 0.36)'); grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
-          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(boat.x, boat.y - 60, 210 * sf, 0, Math.PI * 2); ctx.fill();
+          var grad = ctx.createRadialGradient(boat.x, boat.y - 68, 10, boat.x, boat.y - 68, 220 * sf);
+          grad.addColorStop(0, 'rgba(255, 224, 130, 0.38)'); grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(boat.x, boat.y - 68, 220 * sf, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 拼板舟與工具
+        // 拼板舟與漁夫
         if (boat.broken) {
           for (var bs = 0; bs < boatShards.length; bs++) {
             var sh = boatShards[bs]; ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
             ctx.fillStyle = sh.c; ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h); ctx.restore();
           }
         } else {
-          var bScale = sf * (boat.big ? 1.2 : 1.0);
-          ctx.save(); ctx.translate(boat.x, boat.y); ctx.scale(bScale, bScale); ctx.rotate(boat.tilt);
-          // 漁網 / 釣竿
-          var nr = (boat.netTimer > 0 ? 68 : 38) * tool.radiusMul;
-          var ny = -tool.reachY;
-          ctx.strokeStyle = '#c89666'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(14, -46); ctx.lineTo(0, ny + nr * 0.5); ctx.stroke();
-          ctx.fillStyle = boat.netTimer > 0 ? 'rgba(255,244,204,0.38)' : 'rgba(255,255,255,0.18)';
-          ctx.strokeStyle = boat.netTimer > 0 ? '#ffe599' : '#fcf6e8'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, ny, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-          // 船身
-          ctx.beginPath(); ctx.moveTo(-80, -30); ctx.quadraticCurveTo(-68, 12, -44, 22); ctx.lineTo(44, 22);
-          ctx.quadraticCurveTo(68, 12, 80, -30); ctx.quadraticCurveTo(60, -4, 42, -6); ctx.lineTo(-42, -6); ctx.closePath();
-          ctx.fillStyle = '#fcf6e8'; ctx.fill(); ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 3; ctx.stroke();
-          ctx.fillStyle = '#b83b3b'; ctx.fillRect(-52, 4, 104, 10);
-          ctx.restore();
+          var bScale = sf * (boat.big ? 1.15 : 1.0);
+          drawTaoBoatAndFisherman(tool, bScale);
         }
 
         // 雨滴
@@ -1167,7 +1360,6 @@
         ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, 22); ctx.fill(); ctx.stroke();
 
         ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sf, sf);
-        // 尾鰭與魚身
         ctx.fillStyle = '#6c8b99'; ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-168, -40); ctx.lineTo(-152, 0); ctx.lineTo(-168, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
         var bodyG = ctx.createLinearGradient(0, -58, 0, 58);
@@ -1176,7 +1368,6 @@
         bodyG.addColorStop(1, '#f4f7f7');
         ctx.fillStyle = bodyG; ctx.beginPath(); ctx.ellipse(0, 0, 134, 58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // 魚眼
         ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.arc(98, -12, 10, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(101, -15, 3.2, 0, Math.PI * 2); ctx.fill();
 
@@ -1185,14 +1376,12 @@
           ctx.beginPath(); ctx.moveTo(-88, 16); ctx.lineTo(76, 16); ctx.stroke(); ctx.setLineDash([]);
         }
         if (cutProgress > 0) {
-          // 腹腔深紅肌肉與肋骨
           ctx.fillStyle = '#4a151d'; ctx.beginPath(); ctx.ellipse(2, 10, 88 * cutProgress, 36 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = 'rgba(255, 224, 214, 0.45)'; ctx.lineWidth = 2;
           for (var rb = -56; rb <= 42; rb += 14) { ctx.beginPath(); ctx.moveTo(rb, -20 * cutProgress); ctx.quadraticCurveTo(rb - 6, 8, rb + 4, 26 * cutProgress); ctx.stroke(); }
         }
         if (prepStep === 1) drawRealisticOrgans();
 
-        // 銀青層疊半透明魚鱗
         for (var i = 0; i < scales.length; i++) {
           var s = scales[i]; if (s.life <= 0) continue;
           ctx.save(); ctx.globalAlpha = Math.max(0, s.life * 0.92); ctx.translate(s.ox, s.oy);
@@ -1224,14 +1413,12 @@
           if (!f.hung) { ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(f.slotX, rackY + 38 * sf, 18 * sf, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
           ctx.save(); ctx.translate(f.x, f.y); if (f.hung || f.stolenBy) ctx.rotate(Math.PI / 2); ctx.scale(sf * 0.92, sf * 0.92); drawRealisticFish('flying', 32, 0); ctx.restore();
         }
-        // 棚布
         if (tarpCovered) {
           ctx.fillStyle = 'rgba(30, 64, 175, 0.88)'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.roundRect(W * 0.04, rackY - 22, W * 0.92, 128 * sf, 12); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('☔ 棚布已蓋好，魚乾安全！', W / 2, rackY + 46 * sf);
         }
-        // 小鳥
         for (var k = 0; k < birds.length; k++) {
           var b = birds[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sf, sf);
           ctx.fillStyle = '#8d5b4c'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
@@ -1239,7 +1426,6 @@
           ctx.beginPath(); ctx.moveTo(-6, -2); ctx.lineTo(-26, Math.sin(b.wing) * 10); ctx.moveTo(6, -2); ctx.lineTo(26, Math.sin(b.wing) * 10); ctx.stroke();
           ctx.restore();
         }
-        // 小狗
         for (var d = 0; d < dogs.length; d++) {
           var dg = dogs[d]; ctx.save(); ctx.translate(dg.x, dg.y); ctx.scale(sf, sf);
           ctx.fillStyle = '#c68b59'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
@@ -1249,7 +1435,6 @@
           ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐕', 0, -24);
           ctx.restore();
         }
-        // 大雨
         if (rainEvent) {
           ctx.strokeStyle = 'rgba(224,242,254,0.8)'; ctx.lineWidth = 2;
           for (var rdi = 0; rdi < rainDrops.length; rdi++) { var rd = rainDrops[rdi]; ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 4, rd.y + 18); ctx.stroke(); }
