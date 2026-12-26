@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v14（加大清理魚身・內臟等比例放大）</title>
+  <title>蘭嶼達悟族・飛魚季 v15（高分挑戰・漁夫互動對話）</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -192,7 +192,7 @@
         <div class="hud-pill" id="stagePill">第 1 關</div>
         <div class="hud-pill level" id="levelPill">Lv.1</div>
         <div class="hud-pill weather" id="weatherPill">☀️ 晴朗</div>
-        <div class="hud-pill" id="progressPill">分數 0 / 10</div>
+        <div class="hud-pill" id="progressPill">分數 0 / 50</div>
       </div>
       <div class="hud-group">
         <button id="bgmBtn" class="hud-pill hud-btn" type="button">🎵 音樂：開</button>
@@ -313,6 +313,24 @@
       var boat = { x: W / 2, y: SEA_Y + 95, speed: 460, netTimer: 0, netCooldown: 0, tilt: 0, broken: false, big: false };
       var boatShards = [];
 
+      // 漁夫互動對話系統
+      var fisherSpeech = { text: '', timer: 0, maxTimer: 2.8, cooldown: 0 };
+      var ambientLines = [
+        '順著海流划船比較省力喔！',
+        '眼睛睜大，別誤抓黑色海豚！',
+        '飛魚躍起來的瞬間最好撈！',
+        '祖靈保佑我們今天滿載而歸～',
+        '海風吹得好舒服，繼續加油！',
+        '鬼頭刀可是男人魚，抓到超賺！'
+      ];
+      function sayFisher(text, duration, force) {
+        if (!force && fisherSpeech.cooldown > 0) return;
+        fisherSpeech.text = text;
+        fisherSpeech.maxTimer = duration || 2.8;
+        fisherSpeech.timer = fisherSpeech.maxTimer;
+        fisherSpeech.cooldown = force ? 0.4 : 1.8;
+      }
+
       function resize() {
         W = window.innerWidth || 390; H = window.innerHeight || 700;
         DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -324,15 +342,15 @@
         if (boat.x > W - 50) boat.x = W / 2;
       }
 
-      // ===== 7 大真實蘭嶼漁場關卡設定（全關卡皆含推薦工具） =====
+      // ===== 7 大真實蘭嶼漁場關卡設定（第1關50分，之後每關+30分） =====
       var STAGES = [
-        { id: 1, name: '1. 紅頭海域', x: 51, y: 68, goal: 10, reef: 0, current: 0, weatherMode: 'calm', isNight: false, dolphinRate: 0.12, recTool: 'handnet', desc: '平穩新手海域，推薦「手撈網」快速靈活揮網練習分級！' },
-        { id: 2, name: '2. 朗島秘境', x: 44, y: 8,  goal: 14, reef: 0, current: 75, weatherMode: 'calm', isNight: false, dolphinRate: 0.14, recTool: 'drivenet', desc: '出現海面「洋流」，推薦「追逐網」大網面容錯率最高！' },
-        { id: 3, name: '3. 五孔洞外海', x: 31, y: 10, goal: 16, reef: 2, current: 40, weatherMode: 'windy', isNight: false, dolphinRate: 0.14, recTool: 'rod', desc: '暗礁林立！推薦「傳統釣具」拉開距離精準釣魚閃暗礁！' },
-        { id: 4, name: '4. 東清灣', x: 63, y: 33, goal: 18, reef: 1, current: 60, weatherMode: 'calm', isNight: true, dolphinRate: 0.15, recTool: 'torch', desc: '夜間飛魚季！推薦「火把」照明水面並強力吸引飛魚群！' },
-        { id: 5, name: '5. 軍艦岩海域', x: 72, y: 11, goal: 22, reef: 3, current: 95, weatherMode: 'unstable', isNight: false, dolphinRate: 0.16, recTool: 'drivenet', desc: '暗礁＋強流＋多變天氣，推薦「追逐網」一次撈進多條魚！' },
-        { id: 6, name: '6. 睡獅岩外海', x: 79, y: 62, goal: 26, reef: 3, current: 115, weatherMode: 'storm', isNight: false, dolphinRate: 0.18, recTool: 'rod', desc: '風急浪高伴隨雷陣雨，推薦「傳統釣具」瞄準男人魚額外 +1 分！' },
-        { id: 7, name: '7. 青青草原南端', x: 65, y: 88, goal: 32, reef: 4, current: 130, weatherMode: 'unstable', isNight: true, dolphinRate: 0.22, recTool: 'torch', desc: '夜間終極挑戰！推薦「火把」聚魚並小心閃避黑海豚與暗礁！' }
+        { id: 1, name: '1. 紅頭海域', x: 51, y: 68, goal: 50, reef: 0, current: 0, weatherMode: 'calm', isNight: false, dolphinRate: 0.12, recTool: 'handnet', desc: '平穩新手海域，推薦「手撈網」快速靈活揮網練習分級！' },
+        { id: 2, name: '2. 朗島秘境', x: 44, y: 8,  goal: 80, reef: 0, current: 75, weatherMode: 'calm', isNight: false, dolphinRate: 0.14, recTool: 'drivenet', desc: '出現海面「洋流」，推薦「追逐網」大網面容錯率最高！' },
+        { id: 3, name: '3. 五孔洞外海', x: 31, y: 10, goal: 110, reef: 2, current: 40, weatherMode: 'windy', isNight: false, dolphinRate: 0.14, recTool: 'rod', desc: '暗礁林立！推薦「傳統釣具」拉開距離精準釣魚閃暗礁！' },
+        { id: 4, name: '4. 東清灣', x: 63, y: 33, goal: 140, reef: 1, current: 60, weatherMode: 'calm', isNight: true, dolphinRate: 0.15, recTool: 'torch', desc: '夜間飛魚季！推薦「火把」照明水面並強力吸引飛魚群！' },
+        { id: 5, name: '5. 軍艦岩海域', x: 72, y: 11, goal: 170, reef: 3, current: 95, weatherMode: 'unstable', isNight: false, dolphinRate: 0.16, recTool: 'drivenet', desc: '暗礁＋強流＋多變天氣，推薦「追逐網」一次撈進多條魚！' },
+        { id: 6, name: '6. 睡獅岩外海', x: 79, y: 62, goal: 200, reef: 3, current: 115, weatherMode: 'storm', isNight: false, dolphinRate: 0.18, recTool: 'rod', desc: '風急浪高伴隨雷陣雨，推薦「傳統釣具」瞄準男人魚額外 +1 分！' },
+        { id: 7, name: '7. 青青草原南端', x: 65, y: 88, goal: 230, reef: 4, current: 130, weatherMode: 'unstable', isNight: true, dolphinRate: 0.22, recTool: 'torch', desc: '夜間終極挑戰！推薦「火把」聚魚並小心閃避黑海豚與暗礁！' }
       ];
 
       // ===== 4 種傳統捕魚工具 =====
@@ -627,8 +645,9 @@
         { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 23 },
         { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 23 }
       ];
-      var fishes = [], reefs = [], catchScore = 0, catchGoal = 10, spawnTimer = 0;
+      var fishes = [], reefs = [], catchScore = 0, catchGoal = 50, spawnTimer = 0;
       var currentForce = 0, currentTimer = 0, weatherState = 'calm', weatherTimer = 0, reefHitCooldown = 0;
+      var saidHalfway = false, saidAlmost = false, ambientTimer = 7;
 
       function startCatchStage() {
         var st = getStage(), tool = getTool();
@@ -637,6 +656,7 @@
         fishes = []; boatShards = []; reefs = []; rainDrops = [];
         scaleToolBar.style.display = 'none';
         spawnTimer = 0.4; reefHitCooldown = 0;
+        saidHalfway = false; saidAlmost = false; ambientTimer = 7.5;
         currentForce = st.current ? (Math.random() < 0.5 ? st.current : -st.current) : 0;
         currentTimer = 4.5;
         weatherState = st.weatherMode === 'storm' ? 'storm' : (st.weatherMode === 'windy' ? 'windy' : 'calm');
@@ -652,6 +672,9 @@
         progressPill.textContent = '分數 0 / ' + catchGoal;
         hintBanner.style.display = 'block';
         hintBanner.textContent = (st.reef > 0 ? '小心暗礁 ' : '') + (st.current > 0 ? '注意洋流 ' : '') + '別抓黑色海豚！';
+
+        var openMsg = st.isNight ? '點亮火把，飛魚要衝過來啦！' : (st.reef >= 2 ? '這裡暗礁多，我們小心划過去！' : '出發囉！今天目標 ' + catchGoal + ' 分！');
+        sayFisher(openMsg, 3.2, true);
       }
 
       function updateWeatherBadge() {
@@ -663,6 +686,7 @@
       function triggerDolphinPenalty() {
         recordEvent('dolphin', getStage().name + ' 誤捕海豚');
         boat.broken = true; playThunder(); shakeTime = 0.55; flashAlpha = 0.85;
+        sayFisher('糟糕！是黑色海豚！！', 2.0, true);
         spawnBurst(boat.x, boat.y, '#ffe599', 22);
         addFloatText(boat.x, boat.y - 90, '海神震怒！', '#ffccd5');
         boatShards = [];
@@ -680,7 +704,6 @@
       var prepStep = 0, cutProgress = 0, organs = [], scales = [], saltDots = [], saltShakes = 0, prepLevel = 1;
       var fishFlipped = false, flipProgress = 0, selectedScaleTool = null;
 
-      // 配合半徑 r = 155 的大魚體，等比放大腹腔中心、寬高與內臟縮放比例
       var prepTargets = [
         { name: '飛魚（女人魚）',   scales: 20, salt: 5, id: 'flying',    cutY: 8,  cavRx: 86, cavRy: 21, orgScale: 0.98, scaleY0: -18, scaleGap: 12 },
         { name: '白毛（女人魚）',   scales: 22, salt: 5, id: 'chub',      cutY: 16, cavRx: 89, cavRy: 34, orgScale: 1.22, scaleY0: -34, scaleGap: 18 },
@@ -701,7 +724,6 @@
         var cy = currentPrep.cutY;
         var sx = currentPrep.cavRx / 94;
         var sy = currentPrep.cavRy / 34;
-        // 內臟座標與點擊半徑皆依放大後的腹腔比例計算
         organs = [
           { key: 'gill',  label: '鰓',   ox: 58 * sx,  oy: cy - 3 * sy,  r: 20 * currentPrep.orgScale, removed: false },
           { key: 'liver', label: '肝',   ox: 26 * sx,  oy: cy + 6 * sy,  r: 18 * currentPrep.orgScale, removed: false },
@@ -728,7 +750,7 @@
         hintBanner.textContent = '🔪 第 1 步：沿紅色虛線左右劃開魚肚';
       }
 
-      // ===== 第 3 關：進階曬魚（3 關：海鳥＋小狗＋大雨未蓋棚直接失敗重來） =====
+      // ===== 第 3 關：進階曬魚（3 關） =====
       var dryLevel = 1, rackFish = [], draggingFish = null, birds = [], dogs = [];
       var birdTimer = 1.6, dogTimer = 3.2, dryGoal = 3;
       var rainEvent = false, rainTimer = 0, tarpCovered = false, rainCooldown = 5.5;
@@ -925,6 +947,9 @@
         elapsed += dt;
         if (shakeTime > 0) shakeTime -= dt;
         if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
+        if (fisherSpeech.timer > 0) fisherSpeech.timer = Math.max(0, fisherSpeech.timer - dt);
+        if (fisherSpeech.cooldown > 0) fisherSpeech.cooldown = Math.max(0, fisherSpeech.cooldown - dt);
+
         for (var i = particles.length - 1; i >= 0; i--) { var p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) particles.splice(i, 1); }
         for (var j = floatingTexts.length - 1; j >= 0; j--) { var t = floatingTexts[j]; t.y -= 48 * dt; t.life -= dt; if (t.life <= 0) floatingTexts.splice(j, 1); }
         if (phase === 'broken') {
@@ -936,6 +961,13 @@
           var st = getStage(), tool = getTool();
           if (reefHitCooldown > 0) reefHitCooldown -= dt;
 
+          // 漁夫偶爾跟玩家閒聊互動
+          ambientTimer -= dt;
+          if (ambientTimer <= 0 && fisherSpeech.timer <= 0) {
+            sayFisher(ambientLines[Math.floor(Math.random() * ambientLines.length)], 2.8, false);
+            ambientTimer = 8.5 + Math.random() * 4;
+          }
+
           if (st.weatherMode === 'unstable') {
             weatherTimer -= dt;
             if (weatherTimer <= 0) {
@@ -943,7 +975,12 @@
               weatherState = opts[(opts.indexOf(weatherState) + 1) % 3];
               weatherTimer = 6 + Math.random() * 4;
               updateWeatherBadge();
-              if (weatherState === 'storm') { playThunder(); flashAlpha = 0.35; addFloatText(W / 2, H * 0.28, '⛈️ 突發雷雨！', '#dbeafe'); }
+              if (weatherState === 'storm') {
+                playThunder(); flashAlpha = 0.35; addFloatText(W / 2, H * 0.28, '⛈️ 突發雷雨！', '#dbeafe');
+                sayFisher('打雷了！抓穩拼板舟！', 2.8, true);
+              } else if (weatherState === 'calm') {
+                sayFisher('放晴囉，繼續大豐收！', 2.4, false);
+              }
             }
           }
           if (st.current > 0) {
@@ -967,6 +1004,7 @@
               progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
               playTone(150, 0.2, 'sawtooth', 0.16, 70);
               addFloatText(boat.x, boat.y - 65, '撞到暗礁 -1', '#fca5a5');
+              sayFisher('哎呀！撞到暗礁了，小心閃！', 2.4, true);
             }
           }
 
@@ -1009,6 +1047,23 @@
               playTone(480 + pts * 120, 0.14, 'triangle', 0.13);
               spawnBurst(f.x, f.y, '#ffe599', 10);
               addFloatText(f.x, f.y - 16, f.spec.name + ' +' + pts, '#ffe599');
+
+              // 漁夫依魚種與進度互動鼓勵
+              if (!saidHalfway && catchScore >= Math.floor(catchGoal * 0.5)) {
+                saidHalfway = true;
+                sayFisher('已經一半啦！我們配合得超好！', 2.6, true);
+              } else if (!saidAlmost && catchScore >= catchGoal - 10 && catchGoal > 15) {
+                saidAlmost = true;
+                sayFisher('再抓幾尾就達標囉！加油！', 2.6, true);
+              } else if (Math.random() < 0.38) {
+                var praise = '';
+                if (f.spec.group === '男人魚') praise = '漂亮！大尾的' + f.spec.name + '！';
+                else if (f.spec.id === 'flying') praise = '飛魚入網！今晚加菜囉！';
+                else if (f.spec.group === '女人魚') praise = '這尾' + f.spec.name + '好肥美！';
+                else praise = '感謝大海賜予這尾' + f.spec.name + '！';
+                sayFisher(praise, 2.2, false);
+              }
+
               fishes.splice(k, 1);
               progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
               if (catchScore >= catchGoal) {
@@ -1016,6 +1071,7 @@
                 try { localStorage.setItem('lanyu_cleared_v14', JSON.stringify(clearedStages)); } catch (e) {}
                 recordEvent('win', '通關 ' + st.name);
                 playFanfare();
+                sayFisher('滿載而歸啦！太棒了！', 2.5, true);
                 showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>你可以接著挑戰「5 關寫實殺魚」，或回地圖前往下一個漁場。', '去寫實殺魚！', function() { initPrepStage(1); });
                 return;
               }
@@ -1301,7 +1357,44 @@
         ctx.restore();
       }
 
-      // ===== 放大版寫實內臟（依魚體大小等比縮放） =====
+      // ===== 繪製漁夫頭頂對話泡泡 =====
+      function drawFisherBubble() {
+        if (fisherSpeech.timer <= 0 || !fisherSpeech.text) return;
+        var alpha = fisherSpeech.timer < 0.45 ? fisherSpeech.timer / 0.45 : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = 'bold ' + Math.round(13.5 * sf) + 'px "Noto Sans TC", sans-serif';
+        var tw = ctx.measureText(fisherSpeech.text).width;
+        var padX = 14 * sf;
+        var bw = tw + padX * 2;
+        var bh = 32 * sf;
+        var bx = Math.max(10 + bw / 2, Math.min(W - 10 - bw / 2, boat.x));
+        var by = boat.y - 165 * sf;
+
+        ctx.fillStyle = 'rgba(255, 251, 235, 0.96)';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 14 * sf);
+        ctx.fill(); ctx.stroke();
+
+        // 泡泡小尾巴
+        var tailX = Math.max(bx - bw / 2 + 16, Math.min(bx + bw / 2 - 16, boat.x));
+        ctx.beginPath();
+        ctx.moveTo(tailX - 6, by + bh / 2 - 1);
+        ctx.lineTo(tailX, by + bh / 2 + 9 * sf);
+        ctx.lineTo(tailX + 6, by + bh / 2 - 1);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#4a3520';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fisherSpeech.text, bx, by + 1);
+        ctx.restore();
+      }
+
+      // ===== 放大版寫實內臟 =====
       function drawRealisticOrgans() {
         var s = currentPrep.orgScale;
         for (var i = 0; i < organs.length; i++) {
@@ -1380,7 +1473,10 @@
           for (var bs = 0; bs < boatShards.length; bs++) {
             var sh = boatShards[bs]; ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot); ctx.fillStyle = sh.c; ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h); ctx.restore();
           }
-        } else { drawTaoBoatAndFisherman(tool, sf * (boat.big ? 1.15 : 1.0)); }
+        } else {
+          drawTaoBoatAndFisherman(tool, sf * (boat.big ? 1.15 : 1.0));
+          drawFisherBubble();
+        }
         if (weatherState === 'storm') {
           ctx.strokeStyle = 'rgba(224,242,254,0.75)'; ctx.lineWidth = 2;
           for (var rdi = 0; rdi < rainDrops.length; rdi++) { var rd = rainDrops[rdi]; ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 5, rd.y + 18); ctx.stroke(); }
@@ -1399,7 +1495,6 @@
           ctx.beginPath(); ctx.ellipse(stx + 25, H * 0.78, 26, 14, 0, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 加大木質料理砧板以容納更大條的魚
         var bw = Math.min(W * 0.96, 580), bh = 340 * sf;
         var cy = H * 0.48;
         ctx.fillStyle = '#d4a373'; ctx.strokeStyle = '#3b281c'; ctx.lineWidth = 10;
@@ -1415,7 +1510,6 @@
         ctx.scale(sf * (Math.abs(flipScaleX) < 0.08 ? 0.08 : Math.abs(flipScaleX)), sf);
         if (showScaleSide) ctx.scale(-1, 1);
 
-        // 魚身半徑從 118 放大至 155
         drawRealisticFish(currentPrep.id, 155, 0);
 
         if (!showScaleSide) {
