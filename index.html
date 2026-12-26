@@ -3,243 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v8（含人數後台與背景音樂）</title>
+  <title>蘭嶼達悟族・飛魚季 v9（衛星地圖 7 關・工具・寫實解剖・曬魚挑戰）</title>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden;
-      background: #4ea8de;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #2f5d75; font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
     }
     #gameContainer { position: relative; width: 100%; height: 100%; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+
+    /* HUD */
     #hud {
-      position: absolute;
-      top: max(10px, env(safe-area-inset-top));
-      left: 0; right: 0;
-      padding: 0 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      pointer-events: none; z-index: 10;
+      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 0; right: 0;
+      padding: 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      pointer-events: none; z-index: 12; flex-wrap: wrap;
     }
-    .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .hud-pill {
-      background: rgba(252, 246, 232, 0.95);
-      color: #2f3e46;
-      font-weight: 800; font-size: 13px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      box-shadow: 0 2px 8px rgba(47, 62, 70, 0.2);
-      border: 2px solid #3d405b;
-      white-space: nowrap;
-      display: flex; align-items: center; gap: 4px;
+      background: rgba(252, 246, 232, 0.95); color: #2f3e46;
+      font-weight: 800; font-size: 12.5px; padding: 5px 10px; border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(47, 62, 70, 0.22); border: 2px solid #3d405b;
+      white-space: nowrap; display: flex; align-items: center; gap: 4px;
     }
     .hud-pill.level { background: #ffe599; color: #6c4600; border-color: #b07d2b; }
     .hud-pill.boat { background: #d8f3dc; color: #1b4332; border-color: #2d6a4f; }
-    #soundBtn, #bgmBtn, #adminBtn { pointer-events: auto; cursor: pointer; background: #fcf6e8; }
+    .hud-pill.weather { background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }
+    .hud-btn { pointer-events: auto; cursor: pointer; background: #fcf6e8; }
     #adminBtn { background: #e8eef5; color: #1d3557; border-color: #1d3557; }
+    #mapBackBtn { background: #fde68a; color: #78350f; border-color: #b45309; }
+
     #hintBanner {
-      position: absolute;
-      top: max(56px, calc(env(safe-area-inset-top) + 46px));
+      position: absolute; top: max(54px, calc(env(safe-area-inset-top) + 46px));
       left: 50%; transform: translateX(-50%);
-      background: rgba(252, 246, 232, 0.96);
-      color: #4a3520;
-      border: 2px solid #b07d2b;
-      border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 13.5px; font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.14);
-      z-index: 10; pointer-events: none; display: none;
+      background: rgba(252, 246, 232, 0.96); color: #4a3520;
+      border: 2px solid #b07d2b; border-radius: 999px;
+      padding: 6px 14px; font-size: 13px; font-weight: 800;
+      white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+      z-index: 12; pointer-events: none; display: none;
     }
-    .overlay {
-      position: absolute; inset: 0;
+
+    /* 曬魚雨天遮雨棚按鈕 */
+    #tarpBtn {
+      position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); z-index: 15;
+      background: #1d4ed8; color: #fff; border: 3px solid #1e293b;
+      border-radius: 999px; padding: 11px 26px; font-size: 15px; font-weight: 900;
+      box-shadow: 0 4px 0 #1e293b; cursor: pointer; display: none;
+    }
+    #tarpBtn.active { background: #0f766e; }
+
+    /* 闖關地圖層 */
+    #mapOverlay {
+      position: absolute; inset: 0; z-index: 22;
+      display: flex; flex-direction: column;
+      background: #1e3a5f;
+    }
+    #mapOverlay.hidden { display: none; }
+    #mapHeader {
+      background: #fcf6e8; border-bottom: 4px solid #3a2e25;
+      padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    #mapHeader h2 { margin: 0; font-size: 17px; color: #264653; }
+    #mapViewport {
+      position: relative; flex: 1; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #3b6f8f 0%, #1d3a54 100%);
       display: flex; justify-content: center; align-items: center;
-      background: rgba(34, 58, 72, 0.55);
-      backdrop-filter: blur(4px);
-      z-index: 20; padding: 16px;
+    }
+    #mapStage {
+      position: relative; width: 100%; height: 100%; max-width: 1100px;
+      background-image: url('map_2.jpg');
+      background-size: cover; background-position: center;
+      box-shadow: 0 0 30px rgba(0,0,0,0.45);
+    }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      background: #b83b3b; color: #fcf6e8;
+      border: 2.5px solid #fcf6e8; border-radius: 999px;
+      padding: 5px 10px; font-size: 12px; font-weight: 900;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      transition: transform 0.15s;
+    }
+    .map-pin:hover, .map-pin.selected { transform: translate(-50%, -50%) scale(1.14); background: #d97706; border-color: #fef08a; }
+    .map-pin.cleared { background: #15803d; }
+
+    #mapPanel {
+      background: #fcf6e8; border-top: 4px solid #3a2e25;
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .stage-desc { font-size: 13px; color: #264653; font-weight: 700; }
+    .tool-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tool-card {
+      background: #eef5ee; border: 2px solid #94b89f; border-radius: 12px;
+      padding: 6px 4px; text-align: center; cursor: pointer;
+      font-size: 12px; font-weight: 800; color: #264653;
+    }
+    .tool-card .t-sub { font-size: 10px; font-weight: 600; color: #4a5759; margin-top: 2px; }
+    .tool-card.selected { background: #fef3c7; border-color: #b45309; box-shadow: 0 0 0 2px #f59e0b; }
+    .map-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+    /* 一般 Overlay */
+    .overlay {
+      position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
+      background: rgba(34, 58, 72, 0.58); backdrop-filter: blur(4px);
+      z-index: 30; padding: 16px;
     }
     .overlay.hidden { display: none; }
     .card {
-      background: #fcf6e8;
-      border: 4px solid #3a2e25;
-      border-radius: 24px;
-      max-width: 460px; width: 100%;
-      max-height: 90vh; overflow-y: auto;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(34, 48, 56, 0.35);
-      position: relative;
+      background: #fcf6e8; border: 4px solid #3a2e25; border-radius: 24px;
+      max-width: 470px; width: 100%; max-height: 90vh; overflow-y: auto;
+      padding: 24px 20px; text-align: center;
+      box-shadow: 0 18px 40px rgba(34, 48, 56, 0.35); position: relative;
     }
     .tao-stripe {
       position: absolute; left: 0; right: 0; height: 10px;
-      background: repeating-linear-gradient(90deg, #b83b3b 0px, #b83b3b 20px, #fcf6e8 20px, #fcf6e8 40px, #2b241f 40px, #2b241f 60px);
+      background: repeating-linear-gradient(90deg, #b83b3b 0 20px, #fcf6e8 20px 40px, #2b241f 40px 60px);
     }
-    .tao-stripe.top { top: 0; }
-    .tao-stripe.bottom { bottom: 0; }
-    .card h1 { margin: 8px 0 4px; font-size: 23px; color: #264653; }
+    .tao-stripe.top { top: 0; } .tao-stripe.bottom { bottom: 0; }
+    .card h1 { margin: 8px 0 4px; font-size: 22px; color: #264653; }
     .subtitle { font-size: 13px; color: #b83b3b; font-weight: 800; margin-bottom: 10px; }
-    .rules {
-      text-align: left;
-      background: #eef5ee;
-      border-radius: 14px;
-      padding: 12px 14px; margin: 10px 0 14px;
-      font-size: 13px; line-height: 1.68; color: #264653;
-      border: 2px solid #b7d4be;
-    }
-    .rules b { color: #b83b3b; }
     .btn {
-      background: #b83b3b; color: #fcf6e8;
-      border: 3px solid #2b241f; border-radius: 999px;
-      font-size: 15px; font-weight: 800;
-      padding: 10px 26px; cursor: pointer;
-      box-shadow: 0 4px 0 #2b241f;
-      margin: 4px;
+      background: #b83b3b; color: #fcf6e8; border: 3px solid #2b241f; border-radius: 999px;
+      font-size: 15px; font-weight: 800; padding: 9px 24px; cursor: pointer;
+      box-shadow: 0 4px 0 #2b241f; margin: 3px;
     }
     .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b241f; }
-    .btn.secondary { background: #457b9d; }
+    .btn.secondary { background: #2d6a4f; }
+    .btn.blue { background: #457b9d; }
     .btn.neutral { background: #6c757d; }
     .tip-box {
-      background: #fff3cd;
-      border-left: 5px solid #b07d2b;
-      padding: 10px 12px; border-radius: 10px;
-      text-align: left; font-size: 13.5px; line-height: 1.6; color: #4a3520;
-      margin: 12px 0 16px;
+      background: #fff3cd; border-left: 5px solid #b07d2b;
+      padding: 10px 12px; border-radius: 10px; text-align: left;
+      font-size: 13px; line-height: 1.65; color: #4a3520; margin: 12px 0 14px;
     }
-    /* 後台統計樣式 */
-    .stat-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin: 12px 0;
-    }
-    .stat-box {
-      background: #eef5ee; border: 2px solid #b7d4be;
-      border-radius: 12px; padding: 10px 6px;
-    }
-    .stat-num { font-size: 24px; font-weight: 900; color: #1d3557; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box { background: #eef5ee; border: 2px solid #b7d4be; border-radius: 12px; padding: 10px 6px; }
+    .stat-num { font-size: 23px; font-weight: 900; color: #1d3557; }
     .stat-label { font-size: 11px; font-weight: 700; color: #4a5759; margin-top: 2px; }
     .log-box {
-      text-align: left; background: #fff; border: 2px solid #d4c5a9;
-      border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #3a2e25;
-      max-height: 110px; overflow-y: auto; margin: 10px 0; line-height: 1.6;
+      text-align: left; background: #fff; border: 2px solid #d4c5a9; border-radius: 10px;
+      padding: 8px 10px; font-size: 12px; color: #3a2e25; max-height: 110px; overflow-y: auto;
+      margin: 8px 0; line-height: 1.6;
     }
     .cloud-input {
-      width: 100%; padding: 7px 10px; border-radius: 8px;
-      border: 2px solid #b07d2b; font-size: 12px; margin: 6px 0;
-      user-select: text; -webkit-user-select: text;
+      width: 100%; padding: 6px 10px; border-radius: 8px; border: 2px solid #b07d2b;
+      font-size: 12px; margin: 5px 0; user-select: text; -webkit-user-select: text;
     }
   </style>
 </head>
 <body>
   <div id="gameContainer">
     <canvas id="gameCanvas"></canvas>
-
-    <!-- 自訂真實歌曲音檔：若同資料夾有 tao-song.mp3 會自動優先播放 -->
     <audio id="customBgm" src="tao-song.mp3" loop preload="auto"></audio>
 
     <div id="hud">
       <div class="hud-group">
-        <div class="hud-pill" id="stagePill">第 1 關：捕魚</div>
+        <button id="mapBackBtn" class="hud-pill hud-btn" type="button">🗺️ 地圖</button>
+        <div class="hud-pill" id="stagePill">第 1 關</div>
         <div class="hud-pill level" id="levelPill">Lv.1</div>
-        <div class="hud-pill boat" id="boatPill">🚣 小拼板舟</div>
+        <div class="hud-pill weather" id="weatherPill">☀️ 晴朗</div>
         <div class="hud-pill" id="progressPill">分數 0 / 10</div>
       </div>
       <div class="hud-group">
-        <button id="bgmBtn" class="hud-pill" type="button">🎵 音樂：開</button>
-        <button id="soundBtn" class="hud-pill" type="button">🔊 音效</button>
-        <button id="adminBtn" class="hud-pill" type="button">📊 後台</button>
+        <button id="bgmBtn" class="hud-pill hud-btn" type="button">🎵 音樂：開</button>
+        <button id="soundBtn" class="hud-pill hud-btn" type="button">🔊 音效</button>
+        <button id="adminBtn" class="hud-pill hud-btn" type="button">📊 後台</button>
       </div>
     </div>
 
     <div id="hintBanner"></div>
+    <button id="tarpBtn" type="button">☔ 蓋棚布避雨</button>
 
-    <div id="startOverlay" class="overlay">
-      <div class="card">
-        <div class="tao-stripe top"></div>
-        <h1>蘭嶼達悟族・飛魚季</h1>
-        <div class="subtitle">v8 精準判定・海洋歌謠背景音樂・人數後台版</div>
-        <div class="rules">
-          <div><b>① 達悟魚類分級（滿 10 分換大船！）</b>：</div>
-          <div>・<b>男人魚 (+3 分)</b>：鬼頭刀、石斑</div>
-          <div>・<b>女人魚 (+2 分)</b>：飛魚、白毛</div>
-          <div>・<b>老人魚 (+1 分)</b>：蝴蝶魚、角蝶</div>
-          <div>・<b>禁忌</b>：別抓到黑色海豚，否則海神懲罰碎船！</div>
-          <div><b>② 寫實殺魚</b>：劃肚 → 依真實位置清內臟（鰓/肝/膽/鰾/胃腸）→ 刮鱗 → 撒鹽</div>
-          <div><b>③ 日曬魚乾</b>：掛上木架，趕走會叼走魚的小鳥！</div>
+    <!-- 蘭嶼真實衛星地圖闖關畫面 -->
+    <div id="mapOverlay">
+      <div id="mapHeader">
+        <h2>🏝️ 蘭嶼達悟族・飛魚季 7 大漁場闖關地圖</h2>
+        <div style="font-size:12px; font-weight:800; color:#b83b3b;" id="clearedCountText">已通關 0 / 7 漁場</div>
+      </div>
+      <div id="mapViewport">
+        <div id="mapStage"></div>
+      </div>
+      <div id="mapPanel">
+        <div class="panel-top">
+          <div class="stage-desc" id="selectedStageDesc">請點選地圖上的漁場地標，並挑選捕魚工具！</div>
         </div>
-        <button id="startBtn" class="btn" type="button">開始體驗</button>
-        <div class="tao-stripe bottom"></div>
+        <div class="tool-row" id="toolRow"></div>
+        <div class="map-actions">
+          <button id="launchCatchBtn" class="btn" type="button">🚣 駕船出海捕魚</button>
+          <button id="goPrepBtn" class="btn secondary" type="button">🔪 寫實殺魚練習</button>
+          <button id="goDryBtn" class="btn blue" type="button">☀️ 曬魚大挑戰 (3關)</button>
+        </div>
       </div>
     </div>
 
+    <!-- 過關 / 懲罰彈窗 -->
     <div id="stageOverlay" class="overlay hidden">
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1 id="stageTitle">辛苦了！</h1>
         <div class="tip-box" id="stageInfo"></div>
-        <button id="nextStageBtn" class="btn" type="button">繼續挑戰</button>
+        <button id="nextStageBtn" class="btn" type="button">繼續</button>
+        <button id="returnMapBtn" class="btn blue" type="button">回闖關地圖</button>
         <div class="tao-stripe bottom"></div>
       </div>
     </div>
 
+    <!-- 全破畫面 -->
     <div id="endOverlay" class="overlay hidden">
       <div class="card">
         <div class="tao-stripe top"></div>
-        <h1>大豐收！飛魚季全破！</h1>
-        <div class="subtitle">你已熟悉達悟族男人魚、女人魚與老人魚的文化</div>
+        <h1>大豐收！飛魚季圓滿完成！</h1>
+        <div class="subtitle">你已體驗蘭嶼 7 大漁場、傳統捕魚工具與曬魚智慧</div>
         <div class="tip-box">
           🌊 <b>與大海共生的智慧：</b><br>
-          從區分男人魚、女人魚與老人魚、遵守不誤捕海豚的禁忌，到敬重地清理魚隻並細心日曬，這就是蘭嶼達悟族世代傳承的海洋生活。
+          面對暗礁、洋流與變幻莫測的天氣，選擇合適的傳統工具並敬重海洋禁忌（不誤捕黑色海豚），就是蘭嶼達悟族世代傳承的生活哲學。
         </div>
-        <button id="restartBtn" class="btn" type="button">再玩一次</button>
+        <button id="endToMapBtn" class="btn" type="button">返回闖關地圖</button>
         <div class="tao-stripe bottom"></div>
       </div>
     </div>
 
-    <!-- 累積遊戲人數後台視窗 -->
+    <!-- 累積遊戲人數後台 -->
     <div id="adminOverlay" class="overlay hidden">
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1>📊 遊戲數據後台</h1>
-        <div class="subtitle">本機累積統計 & 雲端同步設定</div>
-
+        <div class="subtitle">累積遊玩統計 & 雲端同步設定</div>
         <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-num" id="statPlays">0</div>
-            <div class="stat-label">累積遊玩人次</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="statWins">0</div>
-            <div class="stat-label">全破通關次數</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="statDolphin">0</div>
-            <div class="stat-label">誤捕海豚次數</div>
-          </div>
+          <div class="stat-box"><div class="stat-num" id="statPlays">0</div><div class="stat-label">累積遊玩人次</div></div>
+          <div class="stat-box"><div class="stat-num" id="statWins">0</div><div class="stat-label">通關完成次數</div></div>
+          <div class="stat-box"><div class="stat-num" id="statDolphin">0</div><div class="stat-label">誤捕海豚次數</div></div>
         </div>
-
-        <div style="text-align:left; font-size:12px; font-weight:700; color:#264653; margin-top:8px;">
-          最近遊玩紀錄（最多保留 20 筆）：
-        </div>
+        <div style="text-align:left; font-size:12px; font-weight:700; color:#264653;">最近遊玩紀錄：</div>
         <div class="log-box" id="statLogs">尚無紀錄</div>
-
-        <div style="text-align:left; font-size:12px; color:#4a3520; background:#fff3cd; padding:8px 10px; border-radius:10px; margin:8px 0;">
-          <b>跨裝置全球人數同步（選填）</b>：<br>
-          若想統計所有不同裝置的總人數，可貼上 Google Apps Script Web App 網址：
+        <div style="text-align:left; font-size:11.5px; color:#4a3520; background:#fff3cd; padding:8px 10px; border-radius:10px; margin:8px 0;">
+          <b>跨裝置雲端人數同步（選填）</b>：
           <input type="text" id="cloudUrlInput" class="cloud-input" placeholder="https://script.google.com/macros/s/.../exec" />
-          <button id="saveCloudBtn" class="btn secondary" style="padding:5px 14px; font-size:12px;" type="button">儲存同步網址</button>
-          <span id="cloudStatus" style="font-size:11px; color:#2d6a4f; font-weight:700;"></span>
+          <button id="saveCloudBtn" class="btn blue" style="padding:4px 12px; font-size:12px;" type="button">儲存網址</button>
+          <span id="cloudStatus" style="font-size:11px; color:#15803d; font-weight:800;"></span>
         </div>
-
-        <div style="margin-top:10px;">
-          <button id="exportCsvBtn" class="btn secondary" style="padding:8px 16px; font-size:13px;" type="button">匯出 CSV</button>
-          <button id="resetStatsBtn" class="btn neutral" style="padding:8px 16px; font-size:13px;" type="button">重置本機數據</button>
-          <button id="closeAdminBtn" class="btn" style="padding:8px 20px; font-size:13px;" type="button">關閉</button>
+        <div>
+          <button id="exportCsvBtn" class="btn blue" style="padding:7px 14px; font-size:12.5px;" type="button">匯出 CSV</button>
+          <button id="resetStatsBtn" class="btn neutral" style="padding:7px 14px; font-size:12.5px;" type="button">重置數據</button>
+          <button id="closeAdminBtn" class="btn" style="padding:7px 18px; font-size:12.5px;" type="button">關閉</button>
         </div>
         <div class="tao-stripe bottom"></div>
       </div>
@@ -250,22 +260,17 @@
     (function() {
       var canvas = document.getElementById('gameCanvas');
       var ctx = canvas.getContext('2d');
-
-      var W = window.innerWidth || 390;
-      var H = window.innerHeight || 700;
+      var W = window.innerWidth || 390, H = window.innerHeight || 700;
       var DPR = Math.min(window.devicePixelRatio || 1, 2);
-      var SEA_Y = H * 0.58;
-      var sf = 1;
+      var SEA_Y = H * 0.58, sf = 1;
 
       var boat = { x: W / 2, y: SEA_Y + 95, speed: 460, netTimer: 0, netCooldown: 0, tilt: 0, broken: false, big: false };
       var boatShards = [];
 
       function resize() {
-        W = window.innerWidth || 390;
-        H = window.innerHeight || 700;
+        W = window.innerWidth || 390; H = window.innerHeight || 700;
         DPR = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = W * DPR;
-        canvas.height = H * DPR;
+        canvas.width = W * DPR; canvas.height = H * DPR;
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         SEA_Y = Math.min(H * 0.58, H - 220);
         sf = Math.max(0.78, Math.min(1.15, Math.min(W / 440, H / 640)));
@@ -273,39 +278,86 @@
         if (boat.x > W - 50) boat.x = W / 2;
       }
 
-      var stagePill = document.getElementById('stagePill');
-      var levelPill = document.getElementById('levelPill');
-      var boatPill = document.getElementById('boatPill');
-      var progressPill = document.getElementById('progressPill');
-      var hintBanner = document.getElementById('hintBanner');
-      var soundBtn = document.getElementById('soundBtn');
-      var bgmBtn = document.getElementById('bgmBtn');
-      var adminBtn = document.getElementById('adminBtn');
-      var startOverlay = document.getElementById('startOverlay');
-      var stageOverlay = document.getElementById('stageOverlay');
-      var endOverlay = document.getElementById('endOverlay');
-      var adminOverlay = document.getElementById('adminOverlay');
-      var startBtn = document.getElementById('startBtn');
-      var nextStageBtn = document.getElementById('nextStageBtn');
-      var restartBtn = document.getElementById('restartBtn');
-      var stageTitle = document.getElementById('stageTitle');
-      var stageInfo = document.getElementById('stageInfo');
-      var customBgm = document.getElementById('customBgm');
+      // ===== 7 大真實蘭嶼漁場關卡設定 =====
+      var STAGES = [
+        { id: 1, name: '1. 紅頭海域', x: 51, y: 68, goal: 10, reef: 0, current: 0, weatherMode: 'calm', isNight: false, dolphinRate: 0.12, desc: '平穩的新手海域，熟悉魚類分級與工具手感。' },
+        { id: 2, name: '2. 朗島秘境', x: 44, y: 8,  goal: 14, reef: 0, current: 75, weatherMode: 'calm', isNight: false, dolphinRate: 0.14, desc: '出現海面「洋流」，注意船身會被推著走！' },
+        { id: 3, name: '3. 五孔洞外海', x: 31, y: 10, goal: 16, reef: 2, current: 40, weatherMode: 'windy', isNight: false, dolphinRate: 0.14, desc: '礁石林立！閃避海面「暗礁」，撞到會扣分。' },
+        { id: 4, name: '4. 東清灣', x: 63, y: 33, goal: 18, reef: 1, current: 60, weatherMode: 'calm', isNight: true, dolphinRate: 0.15, desc: '夜間飛魚季！推薦帶「火把」吸引飛魚群。' },
+        { id: 5, name: '5. 軍艦岩海域', x: 72, y: 11, goal: 22, reef: 3, current: 95, weatherMode: 'unstable', isNight: false, dolphinRate: 0.16, desc: '暗礁＋強流＋不穩定天氣，考驗航海技術。' },
+        { id: 6, name: '6. 睡獅岩外海', x: 79, y: 62, goal: 26, reef: 3, current: 115, weatherMode: 'storm', isNight: false, dolphinRate: 0.18, desc: '風急浪高伴隨雷陣雨，小心別誤捕黑色海豚！' },
+        { id: 7, name: '7. 青青草原南端', x: 65, y: 88, goal: 32, reef: 4, current: 130, weatherMode: 'unstable', isNight: true, dolphinRate: 0.22, desc: '終極挑戰！黑潮強流、暗礁、雷雨與禁忌傳說。' }
+      ];
 
-      // ===== 數據後台系統 (localStorage + 選填雲端 API) =====
-      var STATS_KEY = 'lanyu_tao_fish_stats_v8';
+      // ===== 4 種傳統捕魚工具 =====
+      var TOOLS = [
+        { id: 'torch', name: '🔥 火把', sub: '夜間照明・吸飛魚', radiusMul: 0.95, cooldown: 0.30, reachY: 88, bonus: 'flying' },
+        { id: 'handnet', name: '🕸️ 手撈網', sub: '揮網極快・靈活', radiusMul: 0.92, cooldown: 0.18, reachY: 82, bonus: 'fast' },
+        { id: 'drivenet', name: '🥅 追逐網', sub: '網面超大・冷卻慢', radiusMul: 1.38, cooldown: 0.48, reachY: 90, bonus: 'wide' },
+        { id: 'rod', name: '🎣 傳統釣具', sub: '長距離・男人魚+1', radiusMul: 0.80, cooldown: 0.34, reachY: 138, bonus: 'mahi' }
+      ];
+
+      var selectedStageIdx = 0;
+      var selectedToolId = 'handnet';
+      var clearedStages = {};
+      try { clearedStages = JSON.parse(localStorage.getItem('lanyu_cleared_v9') || '{}'); } catch (e) {}
+
+      function getStage() { return STAGES[selectedStageIdx]; }
+      function getTool() {
+        for (var i = 0; i < TOOLS.length; i++) if (TOOLS[i].id === selectedToolId) return TOOLS[i];
+        return TOOLS[1];
+      }
+
+      // 建置地圖 UI
+      var mapStage = document.getElementById('mapStage');
+      var toolRow = document.getElementById('toolRow');
+      var selectedStageDesc = document.getElementById('selectedStageDesc');
+      var clearedCountText = document.getElementById('clearedCountText');
+
+      function renderMapUI() {
+        mapStage.innerHTML = '';
+        var cCount = 0;
+        STAGES.forEach(function(st, idx) {
+          if (clearedStages[st.id]) cCount++;
+          var pin = document.createElement('button');
+          pin.type = 'button';
+          pin.className = 'map-pin' + (idx === selectedStageIdx ? ' selected' : '') + (clearedStages[st.id] ? ' cleared' : '');
+          pin.style.left = st.x + '%'; pin.style.top = st.y + '%';
+          pin.textContent = (clearedStages[st.id] ? '✅ ' : '') + st.name;
+          pin.addEventListener('click', function() {
+            selectedStageIdx = idx;
+            playTone(540, 0.08, 'sine');
+            renderMapUI();
+          });
+          mapStage.appendChild(pin);
+        });
+        clearedCountText.textContent = '已通關 ' + cCount + ' / 7 漁場';
+
+        var s = getStage();
+        selectedStageDesc.textContent = '📍 ' + s.name + '（目標 ' + s.goal + ' 分）：' + s.desc;
+
+        toolRow.innerHTML = '';
+        TOOLS.forEach(function(t) {
+          var card = document.createElement('div');
+          card.className = 'tool-card' + (t.id === selectedToolId ? ' selected' : '');
+          card.innerHTML = '<div>' + t.name + '</div><div class="t-sub">' + t.sub + '</div>';
+          card.addEventListener('click', function() {
+            selectedToolId = t.id;
+            playTone(620, 0.08, 'triangle');
+            renderMapUI();
+          });
+          toolRow.appendChild(card);
+        });
+      }
+
+      // ===== 數據後台系統 =====
+      var STATS_KEY = 'lanyu_tao_fish_stats_v9';
       var CLOUD_KEY = 'lanyu_tao_fish_cloud_url';
-
       function loadStats() {
-        try {
-          var raw = localStorage.getItem(STATS_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
+        try { var r = localStorage.getItem(STATS_KEY); if (r) return JSON.parse(r); } catch (e) {}
         return { plays: 0, wins: 0, dolphins: 0, logs: [] };
       }
-      function saveStats(s) {
-        try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
-      }
+      function saveStats(s) { try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {} }
       function recordEvent(type, detail) {
         var s = loadStats();
         var nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
@@ -315,246 +367,183 @@
         s.logs.unshift('[' + nowStr + '] ' + detail);
         if (s.logs.length > 20) s.logs.length = 20;
         saveStats(s);
-
-        // 若有設定雲端同步網址，背景送出紀錄
         var cloudUrl = localStorage.getItem(CLOUD_KEY) || '';
-        if (cloudUrl) {
-          try {
-            fetch(cloudUrl + '?event=' + encodeURIComponent(type) + '&time=' + encodeURIComponent(nowStr), { mode: 'no-cors' });
-          } catch (e) {}
-        }
+        if (cloudUrl) { try { fetch(cloudUrl + '?event=' + encodeURIComponent(type), { mode: 'no-cors' }); } catch (e) {} }
       }
       function renderAdminPanel() {
         var s = loadStats();
         document.getElementById('statPlays').textContent = s.plays;
         document.getElementById('statWins').textContent = s.wins;
         document.getElementById('statDolphin').textContent = s.dolphins;
-        document.getElementById('statLogs').innerHTML = s.logs.length > 0
-          ? s.logs.map(function(l) { return '<div>' + l + '</div>'; }).join('')
-          : '尚無紀錄';
+        document.getElementById('statLogs').innerHTML = s.logs.length ? s.logs.map(function(l) { return '<div>' + l + '</div>'; }).join('') : '尚無紀錄';
         document.getElementById('cloudUrlInput').value = localStorage.getItem(CLOUD_KEY) || '';
       }
 
-      adminBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        renderAdminPanel();
-        adminOverlay.classList.remove('hidden');
-      });
-      document.getElementById('closeAdminBtn').addEventListener('click', function() {
-        adminOverlay.classList.add('hidden');
-      });
-      document.getElementById('saveCloudBtn').addEventListener('click', function() {
-        var u = document.getElementById('cloudUrlInput').value.trim();
-        localStorage.setItem(CLOUD_KEY, u);
-        document.getElementById('cloudStatus').textContent = u ? '✅ 已儲存' : '已清除';
-        setTimeout(function() { document.getElementById('cloudStatus').textContent = ''; }, 2000);
-      });
-      document.getElementById('resetStatsBtn').addEventListener('click', function() {
-        if (confirm('確定要重置本機累積數據嗎？')) {
-          saveStats({ plays: 0, wins: 0, dolphins: 0, logs: [] });
-          renderAdminPanel();
-        }
-      });
-      document.getElementById('exportCsvBtn').addEventListener('click', function() {
-        var s = loadStats();
-        var csv = '\uFEFF項目,數量\n累積遊玩人次,' + s.plays + '\n全破通關次數,' + s.wins + '\n誤捕海豚次數,' + s.dolphins + '\n\n最近紀錄\n' + s.logs.join('\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url; a.download = 'lanyu-fish-stats.csv'; a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      // ===== 音效與達悟族海洋歌謠風背景音樂 =====
-      var soundEnabled = true;
-      var bgmEnabled = true;
-      var bgmRunning = false;
-      var usingCustomAudio = false;
-      var bgmTimer = null;
-      var oceanGain = null;
-      var audioCtx = null;
+      // ===== 音效與背景音樂 =====
+      var soundEnabled = true, bgmEnabled = true, bgmRunning = false, usingCustomAudio = false;
+      var bgmTimer = null, oceanGain = null, audioCtx = null, melodyIdx = 0;
+      var customBgm = document.getElementById('customBgm');
+      var chantNotes = [220, 261.6, 293.7, 329.6, 293.7, 261.6, 220, 0, 329.6, 392.0, 329.6, 293.7, 261.6, 293.7, 220, 0];
 
       function ensureAudio() {
         try {
-          if (!audioCtx) {
-            var AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) audioCtx = new AC();
-          }
+          if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
           if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         } catch (e) {}
       }
-
-      // 內建合成：海浪環境音 + 達悟族划船歌謠風（五聲音階呼應節奏）
-      var melodyIdx = 0;
-      // 仿南島/蘭嶼海洋歌謠常見的溫暖五聲音階 (A3, C4, D4, E4, G4, A4)
-      var chantNotes = [220, 261.6, 293.7, 329.6, 293.7, 261.6, 220, 0, 329.6, 392.0, 329.6, 293.7, 261.6, 293.7, 220, 0];
-
       function startOceanAmbience() {
         if (!audioCtx || oceanGain) return;
         try {
-          var len = audioCtx.sampleRate * 3;
-          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          var data = buf.getChannelData(0);
-          var lastOut = 0;
-          for (var i = 0; i < len; i++) {
-            var white = Math.random() * 2 - 1;
-            data[i] = (lastOut + (0.02 * white)) / 1.02;
-            lastOut = data[i];
-            data[i] *= 2.4;
-          }
-          var src = audioCtx.createBufferSource();
-          src.buffer = buf; src.loop = true;
-          var filter = audioCtx.createBiquadFilter();
-          filter.type = 'lowpass'; filter.frequency.value = 340;
-          oceanGain = audioCtx.createGain();
-          oceanGain.gain.value = bgmEnabled ? 0.055 : 0;
-          src.connect(filter); filter.connect(oceanGain); oceanGain.connect(audioCtx.destination);
-          src.start();
+          var len = audioCtx.sampleRate * 3, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0), last = 0;
+          for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; d[i] = (last + 0.02 * w) / 1.02; last = d[i]; d[i] *= 2.4; }
+          var src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+          var flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 340;
+          oceanGain = audioCtx.createGain(); oceanGain.gain.value = bgmEnabled ? 0.05 : 0;
+          src.connect(flt); flt.connect(oceanGain); oceanGain.connect(audioCtx.destination); src.start();
         } catch (e) {}
       }
-
       function playChantStep() {
         if (!bgmEnabled || usingCustomAudio || !audioCtx) return;
         var now = audioCtx.currentTime;
-        // 划槳低沉節奏（咚—）
         if (melodyIdx % 2 === 0) {
-          var drum = audioCtx.createOscillator();
-          var dg = audioCtx.createGain();
-          drum.type = 'sine';
-          drum.frequency.setValueAtTime(110, now);
-          drum.frequency.exponentialRampToValueAtTime(52, now + 0.18);
-          dg.gain.setValueAtTime(0.09, now);
-          dg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          drum.connect(dg); dg.connect(audioCtx.destination);
-          drum.start(now); drum.stop(now + 0.26);
+          var dr = audioCtx.createOscillator(), dg = audioCtx.createGain();
+          dr.type = 'sine'; dr.frequency.setValueAtTime(110, now); dr.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+          dg.gain.setValueAtTime(0.08, now); dg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          dr.connect(dg); dg.connect(audioCtx.destination); dr.start(now); dr.stop(now + 0.26);
         }
-        // 歌謠哼鳴旋律（柔和三角波 + 輕微抖音）
         var freq = chantNotes[melodyIdx % chantNotes.length];
         if (freq > 0) {
-          var osc = audioCtx.createOscillator();
-          var lfo = audioCtx.createOscillator();
-          var lfoGain = audioCtx.createGain();
-          var g = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          lfo.frequency.value = 4.8; lfoGain.gain.value = 3.2;
-          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-          g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.055, now + 0.08);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(now); lfo.start(now);
-          osc.stop(now + 0.6); lfo.stop(now + 0.6);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.05, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.6);
         }
         melodyIdx++;
       }
-
       function startBgm() {
-        ensureAudio();
-        if (bgmRunning) return;
-        bgmRunning = true;
-        // 嘗試播放自訂的 tao-song.mp3，若檔案不存在則自動改用內建歌謠合成
+        ensureAudio(); if (bgmRunning) return; bgmRunning = true;
         customBgm.volume = 0.45;
-        var playPromise = customBgm.play();
-        if (playPromise !== undefined) {
-          playPromise.then(function() {
-            usingCustomAudio = true;
-          }).catch(function() {
-            usingCustomAudio = false;
-            startOceanAmbience();
-            if (!bgmTimer) bgmTimer = setInterval(playChantStep, 520);
+        var p = customBgm.play();
+        if (p !== undefined) {
+          p.then(function() { usingCustomAudio = true; }).catch(function() {
+            usingCustomAudio = false; startOceanAmbience(); if (!bgmTimer) bgmTimer = setInterval(playChantStep, 520);
           });
-        } else {
-          startOceanAmbience();
-          if (!bgmTimer) bgmTimer = setInterval(playChantStep, 520);
-        }
+        } else { startOceanAmbience(); if (!bgmTimer) bgmTimer = setInterval(playChantStep, 520); }
       }
-
-      bgmBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        bgmEnabled = !bgmEnabled;
-        bgmBtn.textContent = bgmEnabled ? '🎵 音樂：開' : '🔇 音樂：關';
-        if (usingCustomAudio) {
-          if (bgmEnabled) customBgm.play().catch(function(){});
-          else customBgm.pause();
-        } else if (oceanGain) {
-          oceanGain.gain.value = bgmEnabled ? 0.055 : 0;
-        }
-      });
-
-      function playTone(freq, dur, type, vol, slideTo) {
+      function playTone(f, d, t, v, s) {
         if (!soundEnabled) return;
         try {
           ensureAudio(); if (!audioCtx) return;
-          var now = audioCtx.currentTime;
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = type || 'sine';
-          osc.frequency.setValueAtTime(freq || 600, now);
-          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + (dur || 0.14));
-          gain.gain.setValueAtTime(vol || 0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (dur || 0.14));
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + (dur || 0.14) + 0.02);
+          var now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = t || 'sine'; o.frequency.setValueAtTime(f || 600, now);
+          if (s) o.frequency.exponentialRampToValueAtTime(s, now + (d || 0.14));
+          g.gain.setValueAtTime(v || 0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + (d || 0.14));
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + (d || 0.14) + 0.02);
         } catch (e) {}
       }
-      function playNoise(dur, freq, vol) {
+      function playNoise(d, f, v) {
         if (!soundEnabled) return;
         try {
           ensureAudio(); if (!audioCtx) return;
-          var now = audioCtx.currentTime;
-          var len = Math.floor(audioCtx.sampleRate * dur);
-          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          var data = buf.getChannelData(0);
-          for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          var now = audioCtx.currentTime, len = Math.floor(audioCtx.sampleRate * d), buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), da = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) da[i] = (Math.random() * 2 - 1) * (1 - i / len);
           var src = audioCtx.createBufferSource(); src.buffer = buf;
-          var filter = audioCtx.createBiquadFilter();
-          filter.type = 'bandpass'; filter.frequency.value = freq || 900;
-          var gain = audioCtx.createGain();
-          gain.gain.setValueAtTime(vol || 0.11, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          src.start(now);
+          var flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = f || 900;
+          var g = audioCtx.createGain(); g.gain.setValueAtTime(v || 0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+          src.connect(flt); flt.connect(g); g.connect(audioCtx.destination); src.start(now);
         } catch (e) {}
       }
       function playSplash() { playNoise(0.14, 950, 0.09); }
       function playScrape() { playNoise(0.08, 2100, 0.07); }
-      function playThunderCrash() { playNoise(0.65, 240, 0.24); playTone(140, 0.5, 'sawtooth', 0.18, 42); }
-      function playBirdChirp() { playTone(1450, 0.09, 'sine', 0.08, 1950); }
-      function playSuccessFanfare() {
-        var notes = [523, 659, 784, 1046];
-        for (var i = 0; i < notes.length; i++) {
-          (function(n, idx) { setTimeout(function() { playTone(n, 0.22, 'triangle', 0.13); }, idx * 90); })(notes[i], i);
-        }
-      }
-      soundBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+      function playThunder() { playNoise(0.6, 220, 0.22); playTone(130, 0.48, 'sawtooth', 0.16, 42); }
+      function playBark() { playTone(290, 0.09, 'sawtooth', 0.11, 160); }
+      function playChirp() { playTone(1480, 0.08, 'sine', 0.08, 1980); }
+      function playFanfare() { [523, 659, 784, 1046].forEach(function(n, i) { setTimeout(function() { playTone(n, 0.22, 'triangle', 0.13); }, i * 90); }); }
+
+      // UI 節點
+      var mapOverlay = document.getElementById('mapOverlay');
+      var stageOverlay = document.getElementById('stageOverlay');
+      var endOverlay = document.getElementById('endOverlay');
+      var adminOverlay = document.getElementById('adminOverlay');
+      var stagePill = document.getElementById('stagePill');
+      var levelPill = document.getElementById('levelPill');
+      var weatherPill = document.getElementById('weatherPill');
+      var progressPill = document.getElementById('progressPill');
+      var hintBanner = document.getElementById('hintBanner');
+      var tarpBtn = document.getElementById('tarpBtn');
+
+      document.getElementById('bgmBtn').addEventListener('click', function(e) {
+        e.stopPropagation(); bgmEnabled = !bgmEnabled;
+        this.textContent = bgmEnabled ? '🎵 音樂：開' : '🔇 音樂：關';
+        if (usingCustomAudio) { bgmEnabled ? customBgm.play().catch(function(){}) : customBgm.pause(); }
+        else if (oceanGain) oceanGain.gain.value = bgmEnabled ? 0.05 : 0;
+      });
+      document.getElementById('soundBtn').addEventListener('click', function(e) {
+        e.stopPropagation(); soundEnabled = !soundEnabled;
+        this.textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+      });
+      document.getElementById('adminBtn').addEventListener('click', function(e) {
+        e.stopPropagation(); renderAdminPanel(); adminOverlay.classList.remove('hidden');
+      });
+      document.getElementById('closeAdminBtn').addEventListener('click', function() { adminOverlay.classList.add('hidden'); });
+      document.getElementById('saveCloudBtn').addEventListener('click', function() {
+        var u = document.getElementById('cloudUrlInput').value.trim(); localStorage.setItem(CLOUD_KEY, u);
+        document.getElementById('cloudStatus').textContent = u ? '✅ 已儲存' : '已清除';
+        setTimeout(function() { document.getElementById('cloudStatus').textContent = ''; }, 2000);
+      });
+      document.getElementById('resetStatsBtn').addEventListener('click', function() {
+        if (confirm('確定重置統計？')) { saveStats({ plays: 0, wins: 0, dolphins: 0, logs: [] }); renderAdminPanel(); }
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', function() {
+        var s = loadStats();
+        var csv = '\uFEFF項目,數量\n累積遊玩人次,' + s.plays + '\n通關完成次數,' + s.wins + '\n誤捕海豚次數,' + s.dolphins + '\n\n最近紀錄\n' + s.logs.join('\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'lanyu-stats.csv'; a.click();
       });
 
-      var phase = 'start';
-      var lastTime = 0, elapsed = 0, shakeTime = 0, flashAlpha = 0;
-      var particles = [], floatingTexts = [];
-      var pointerDown = false, pointerX = W / 2, pointerY = H / 2;
-      var clouds = [
-        { x: 0.14, y: 0.2, s: 1.05, spd: 0.01 },
-        { x: 0.52, y: 0.14, s: 0.9, spd: 0.008 },
-        { x: 0.86, y: 0.24, s: 1.15, spd: 0.012 }
-      ];
-
-      function addFloatText(x, y, text, color) {
-        floatingTexts.push({ x: x, y: y, text: text, color: color || '#ffffff', life: 1.05, maxLife: 1.05 });
+      function openMap() {
+        phase = 'map'; tarpBtn.style.display = 'none'; hintBanner.style.display = 'none';
+        stageOverlay.classList.add('hidden'); endOverlay.classList.add('hidden');
+        renderMapUI(); mapOverlay.classList.remove('hidden');
       }
+      document.getElementById('mapBackBtn').addEventListener('click', openMap);
+      document.getElementById('returnMapBtn').addEventListener('click', openMap);
+      document.getElementById('endToMapBtn').addEventListener('click', openMap);
+
+      document.getElementById('launchCatchBtn').addEventListener('click', function() {
+        ensureAudio(); startBgm(); recordEvent('play', '出海：' + getStage().name + '（' + getTool().name + '）');
+        mapOverlay.classList.add('hidden'); startCatchStage();
+      });
+      document.getElementById('goPrepBtn').addEventListener('click', function() {
+        ensureAudio(); startBgm(); mapOverlay.classList.add('hidden'); initPrepStage(1);
+      });
+      document.getElementById('goDryBtn').addEventListener('click', function() {
+        ensureAudio(); startBgm(); mapOverlay.classList.add('hidden'); initDryStage(1);
+      });
+
+      // ===== 遊戲核心狀態 =====
+      var phase = 'map', elapsed = 0, lastTime = 0, shakeTime = 0, flashAlpha = 0;
+      var particles = [], floatingTexts = [], rainDrops = [];
+      var pointerDown = false, pointerX = W / 2, pointerY = H / 2;
+      var keys = { left: false, right: false };
+
+      function addFloatText(x, y, text, color) { floatingTexts.push({ x: x, y: y, text: text, color: color || '#fff', life: 1.05, maxLife: 1.05 }); }
       function spawnBurst(x, y, color, count) {
         for (var i = 0; i < (count || 10); i++) {
-          var a = (Math.PI * 2 * i) / (count || 10) + Math.random() * 0.4;
-          var spd = 70 + Math.random() * 110;
-          particles.push({ x: x, y: y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.55, maxLife: 0.55, r: 3.5 + Math.random() * 3, color: color });
+          var a = Math.random() * Math.PI * 2, sp = 65 + Math.random() * 110;
+          particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.52, maxLife: 0.52, r: 3 + Math.random() * 3, color: color });
         }
       }
+      function showStageClear(title, info, btnText, nextCb) {
+        phase = 'pause'; hintBanner.style.display = 'none'; tarpBtn.style.display = 'none';
+        document.getElementById('stageTitle').textContent = title;
+        document.getElementById('stageInfo').innerHTML = info;
+        var nb = document.getElementById('nextStageBtn');
+        nb.textContent = btnText || '繼續'; nb.style.display = nextCb ? 'inline-block' : 'none';
+        stageOverlay.classList.remove('hidden');
+        nb.onclick = function() { stageOverlay.classList.add('hidden'); if (nextCb) nextCb(); };
+      }
 
-      // ===== 達悟族魚類資料庫 =====
+      // ===== 第 1 關：7 大漁場捕魚（暗礁/洋流/天氣/禁忌/工具） =====
       var fishCatalog = [
         { id: 'mahi', name: '鬼頭刀', group: '男人魚', score: 3, r: 28 },
         { id: 'grouper', name: '石斑', group: '男人魚', score: 3, r: 25 },
@@ -563,178 +552,140 @@
         { id: 'butterfly', name: '蝴蝶魚', group: '老人魚', score: 1, r: 21 },
         { id: 'idol', name: '角蝶', group: '老人魚', score: 1, r: 21 }
       ];
+      var fishes = [], reefs = [], catchScore = 0, catchGoal = 10, spawnTimer = 0;
+      var currentForce = 0, currentTimer = 0, weatherState = 'calm', weatherTimer = 0, reefHitCooldown = 0;
 
-      var catchLevel = 1, prepLevel = 1, dryLevel = 1;
-      var keys = { left: false, right: false };
-      var fishes = [];
-      var catchScore = 0;
-      var catchGoal = 10;
-      var spawnTimer = 0;
+      function startCatchStage() {
+        var st = getStage(), tool = getTool();
+        phase = 'catch'; catchScore = 0; catchGoal = st.goal;
+        boat.big = st.id >= 4; boat.broken = false; boat.x = W / 2;
+        fishes = []; boatShards = []; reefs = []; rainDrops = [];
+        spawnTimer = 0.4; reefHitCooldown = 0;
+        currentForce = st.current ? (Math.random() < 0.5 ? st.current : -st.current) : 0;
+        currentTimer = 4.5;
+        weatherState = st.weatherMode === 'storm' ? 'storm' : (st.weatherMode === 'windy' ? 'windy' : 'calm');
+        weatherTimer = 6;
 
-      function startCatchStage(lvl) {
-        catchLevel = lvl || 1;
-        phase = 'catch';
-        catchScore = catchLevel === 1 ? 0 : 10;
-        catchGoal = catchLevel === 1 ? 10 : 22;
-        boat.big = catchLevel >= 2;
-        boat.broken = false;
-        boat.x = W / 2;
-        fishes = [];
-        boatShards = [];
-        spawnTimer = 0.4;
-        stagePill.textContent = '第 1 關：捕魚';
-        levelPill.textContent = 'Lv.' + catchLevel;
-        boatPill.textContent = boat.big ? '🚢 大拼板舟' : '🚣 小拼板舟';
-        boatPill.style.display = 'flex';
-        progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
+        // 建立海面暗礁
+        for (var i = 0; i < st.reef; i++) {
+          reefs.push({ x: W * (0.18 + Math.random() * 0.64), vx: (Math.random() < 0.5 ? 1 : -1) * (18 + Math.random() * 20), r: 26 * sf });
+        }
+
+        stagePill.textContent = st.name;
+        levelPill.textContent = tool.name;
+        updateWeatherBadge();
+        progressPill.textContent = '分數 0 / ' + catchGoal;
         hintBanner.style.display = 'block';
-        hintBanner.textContent = catchLevel === 1
-          ? '男人魚+3 女人魚+2 老人魚+1・對準魚揮網！'
-          : '大船升級！網子變大囉！別抓黑色海豚！';
+        hintBanner.textContent = (st.reef > 0 ? '小心暗礁 ' : '') + (st.current > 0 ? '注意洋流 ' : '') + '別抓黑色海豚！';
+      }
+
+      function updateWeatherBadge() {
+        if (weatherState === 'calm') weatherPill.textContent = getStage().isNight ? '🌙 星夜' : '☀️ 晴朗';
+        else if (weatherState === 'windy') weatherPill.textContent = '💨 陣風';
+        else weatherPill.textContent = '⛈️ 雷雨';
       }
 
       function triggerDolphinPenalty() {
-        recordEvent('dolphin', '第 1 關誤捕黑色海豚');
-        boat.broken = true;
-        playThunderCrash();
-        shakeTime = 0.5;
-        flashAlpha = 0.85;
-        spawnBurst(boat.x, boat.y, '#ffe599', 20);
+        recordEvent('dolphin', getStage().name + ' 誤捕海豚');
+        boat.broken = true; playThunder(); shakeTime = 0.55; flashAlpha = 0.85;
+        spawnBurst(boat.x, boat.y, '#ffe599', 22);
         addFloatText(boat.x, boat.y - 90, '海神震怒！', '#ffccd5');
         boatShards = [];
-        var colors = ['#fcf6e8', '#b83b3b', '#3a2e25', '#d4a373'];
+        var cols = ['#fcf6e8', '#b83b3b', '#3a2e25', '#d4a373'];
         for (var i = 0; i < 16; i++) {
-          boatShards.push({
-            x: boat.x + (Math.random() - 0.5) * 80, y: boat.y + (Math.random() - 0.5) * 20,
-            vx: (Math.random() - 0.5) * 320, vy: -160 - Math.random() * 200,
-            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10,
-            w: 18 + Math.random() * 20, h: 6 + Math.random() * 8, c: colors[i % colors.length]
-          });
+          boatShards.push({ x: boat.x + (Math.random() - 0.5) * 80, y: boat.y, vx: (Math.random() - 0.5) * 320, vy: -160 - Math.random() * 200, rot: 0, vr: (Math.random() - 0.5) * 10, w: 18, h: 7, c: cols[i % 4] });
         }
         phase = 'broken';
         setTimeout(function() {
-          showStageClear(
-            '⚡ 漁船碎裂！海神懲罰',
-            '🐬 <b>達悟族的海洋禁忌：</b><br>黑色<b>海豚</b>是海神的使者，誤捕會被懲罰碎船！請重新挑戰這一級。',
-            '重新挑戰 Lv.' + catchLevel,
-            function() { startCatchStage(catchLevel); }
-          );
+          showStageClear('⚡ 漁船碎裂！海神禁忌', '🐬 黑色<b>海豚</b>是海神使者，不可捕捉！請避開海豚重新挑戰 <b>' + getStage().name + '</b>。', '重新挑戰', function() { startCatchStage(); });
         }, 900);
       }
 
-      // ===== 第 2 關：真實位置魚內臟解剖（魚頭朝右） =====
-      var prepStep = 0;
-      var cutProgress = 0;
-      var organs = [];
-      var scales = [];
-      var saltDots = [];
-      var saltShakes = 0;
-
+      // ===== 第 2 關：寫實魚類解剖（重繪高品質內臟與鱗片） =====
+      var prepStep = 0, cutProgress = 0, organs = [], scales = [], saltDots = [], saltShakes = 0, prepLevel = 1;
       var prepTargets = [
-        { name: '飛魚（女人魚）', scales: 14, salt: 5, id: 'flying' },
-        { name: '鬼頭刀（男人魚）', scales: 20, salt: 7, id: 'mahi' }
+        { name: '飛魚（女人魚）', scales: 22, salt: 5, id: 'flying' },
+        { name: '鬼頭刀（男人魚）', scales: 28, salt: 7, id: 'mahi' }
       ];
       var currentPrep = prepTargets[0];
 
       function initPrepStage(lvl) {
-        prepLevel = lvl || 1;
-        currentPrep = prepTargets[prepLevel - 1];
-        phase = 'prep';
-        prepStep = 0;
-        cutProgress = 0;
-        saltDots = [];
-        saltShakes = 0;
-        boatPill.style.display = 'none';
-
+        prepLevel = lvl || 1; currentPrep = prepTargets[prepLevel - 1];
+        phase = 'prep'; prepStep = 0; cutProgress = 0; saltDots = []; saltShakes = 0;
+        tarpBtn.style.display = 'none';
         organs = [
-          { key: 'gill', label: '鰓', ox: 60, oy: -4, r: 20, removed: false },
-          { key: 'liver', label: '肝', ox: 32, oy: 18, r: 17, removed: false },
-          { key: 'gall', label: '膽', ox: 12, oy: 16, r: 9, removed: false },
-          { key: 'swim', label: '鰾', ox: -6, oy: -8, r: 24, removed: false },
-          { key: 'gut', label: '胃腸', ox: -28, oy: 18, r: 24, removed: false }
+          { key: 'gill', label: '鰓', ox: 64, oy: -4, r: 22, removed: false },
+          { key: 'liver', label: '肝', ox: 34, oy: 20, r: 19, removed: false },
+          { key: 'gall', label: '膽囊', ox: 14, oy: 18, r: 10, removed: false },
+          { key: 'swim', label: '鰾', ox: -10, oy: -9, r: 28, removed: false },
+          { key: 'gut', label: '胃腸', ox: -34, oy: 18, r: 26, removed: false }
         ];
-
+        // 多排層疊真實魚鱗
         scales = [];
-        var cols = Math.ceil(currentPrep.scales / 2);
-        for (var i = 0; i < currentPrep.scales; i++) {
-          var row = Math.floor(i / cols);
-          var col = i % cols;
-          scales.push({
-            ox: -82 + (col * (150 / Math.max(1, cols - 1))),
-            oy: -34 + row * 16 + (Math.random() - 0.5) * 3,
-            removed: false, vx: 0, vy: 0, life: 1
-          });
+        var rows = 4, cols = Math.ceil(currentPrep.scales / rows);
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            scales.push({
+              ox: -82 + c * (148 / Math.max(1, cols - 1)) + (r % 2 === 1 ? 10 : 0),
+              oy: -36 + r * 14,
+              removed: false, vx: 0, vy: 0, life: 1
+            });
+          }
         }
-
-        stagePill.textContent = '第 2 關：' + currentPrep.name;
+        stagePill.textContent = '寫實解剖：' + currentPrep.name;
         levelPill.textContent = 'Lv.' + prepLevel;
+        weatherPill.textContent = '🔪 料理';
         progressPill.textContent = '步驟 1 / 4';
         hintBanner.style.display = 'block';
-        hintBanner.textContent = '🔪 沿著紅色虛線劃開魚肚殺魚！';
+        hintBanner.textContent = '🔪 沿紅色虛線左右劃開魚肚';
       }
 
-      // ===== 第 3 關：日曬飛魚乾 =====
-      var rackFish = [], draggingFish = null, birds = [], birdTimer = 1.6, dryGoal = 3;
+      // ===== 第 3 關：進階曬魚（3 關：小鳥＋小狗＋突然大雨） =====
+      var dryLevel = 1, rackFish = [], draggingFish = null, birds = [], dogs = [];
+      var birdTimer = 1.6, dogTimer = 3.2, dryGoal = 3;
+      var rainEvent = false, rainTimer = 0, tarpCovered = false, rainCooldown = 5.5;
 
       function initDryStage(lvl) {
-        dryLevel = lvl || 1;
-        phase = 'dry';
-        draggingFish = null;
-        birds = [];
-        birdTimer = 1.5 - dryLevel * 0.2;
-        dryGoal = dryLevel === 1 ? 3 : 5;
-        boatPill.style.display = 'none';
-        var startY = H * 0.76;
-        rackFish = [];
+        dryLevel = lvl || 1; phase = 'dry'; draggingFish = null;
+        birds = []; dogs = []; rainDrops = [];
+        rainEvent = false; tarpCovered = false; rainTimer = 0; rainCooldown = 4.5;
+        tarpBtn.style.display = dryLevel >= 3 ? 'inline-block' : 'none';
+        tarpBtn.classList.remove('active');
+        tarpBtn.textContent = '☔ 蓋棚布避雨';
+        dryGoal = dryLevel === 1 ? 3 : (dryLevel === 2 ? 4 : 5);
+        birdTimer = 1.8; dogTimer = 3.2;
+
+        var startY = H * 0.78; rackFish = [];
         for (var i = 0; i < dryGoal; i++) {
-          var fx = W * (0.16 + (0.68 / Math.max(1, dryGoal - 1)) * i);
-          rackFish.push({ id: i, x: fx, y: startY, homeX: fx, homeY: startY, hung: false, slotX: fx, slotY: H * 0.36 + 46 * sf, stolenBy: null });
+          var fx = W * (0.14 + (0.72 / Math.max(1, dryGoal - 1)) * i);
+          rackFish.push({ id: i, x: fx, y: startY, homeX: fx, homeY: startY, hung: false, slotX: fx, slotY: H * 0.36 + 44 * sf, stolenBy: null });
         }
-        stagePill.textContent = '第 3 關：日曬魚乾';
+        stagePill.textContent = '曬魚挑戰';
         levelPill.textContent = 'Lv.' + dryLevel;
+        weatherPill.textContent = '☀️ 烈日';
         updateDryProgress();
         hintBanner.style.display = 'block';
-        hintBanner.textContent = '☀️ 掛上木架！小心小鳥會俯衝叼走魚！';
+        hintBanner.textContent = dryLevel === 1 ? '☀️ 掛上木架並趕走小鳥！' : (dryLevel === 2 ? '🐕 小心小鳥叼魚、小狗也會跳起來咬！' : '⛈️ 小心小鳥、小狗與突然下大雨！');
       }
 
       function updateDryProgress() {
-        var hungCount = 0;
-        for (var i = 0; i < rackFish.length; i++) if (rackFish[i].hung && !rackFish[i].stolenBy) hungCount++;
-        progressPill.textContent = '🐟 ' + hungCount + ' / ' + dryGoal;
-        return hungCount;
+        var cnt = 0;
+        for (var i = 0; i < rackFish.length; i++) if (rackFish[i].hung && !rackFish[i].stolenBy) cnt++;
+        progressPill.textContent = '🐟 ' + cnt + ' / ' + dryGoal;
+        return cnt;
       }
 
-      function showStageClear(title, info, btnText, nextCallback) {
-        phase = 'pause';
-        hintBanner.style.display = 'none';
-        stageTitle.textContent = title;
-        stageInfo.innerHTML = info;
-        nextStageBtn.textContent = btnText || '進入下一關';
-        stageOverlay.classList.remove('hidden');
-        nextStageBtn.onclick = function() {
-          stageOverlay.classList.add('hidden');
-          ensureAudio(); playTone(660, 0.14, 'triangle');
-          nextCallback();
-        };
-      }
+      tarpBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (phase !== 'dry') return;
+        tarpCovered = !tarpCovered;
+        tarpBtn.classList.toggle('active', tarpCovered);
+        tarpBtn.textContent = tarpCovered ? '☀️ 收起棚布繼續曬' : '☔ 蓋棚布避雨';
+        playTone(tarpCovered ? 420 : 620, 0.12, 'triangle');
+      });
 
-      startBtn.addEventListener('click', function() {
-        ensureAudio();
-        startBgm();
-        playSplash();
-        recordEvent('play', '開始體驗遊戲');
-        startOverlay.classList.add('hidden');
-        startCatchStage(1);
-      });
-      restartBtn.addEventListener('click', function() {
-        ensureAudio();
-        playSplash();
-        recordEvent('play', '重新遊玩遊戲');
-        endOverlay.classList.add('hidden');
-        startCatchStage(1);
-      });
+      // ===== 輸入處理 =====
       window.addEventListener('resize', resize); resize();
-
       window.addEventListener('keydown', function(e) {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
@@ -744,267 +695,221 @@
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
       });
-
       function triggerNet() {
         if (boat.netCooldown > 0 || boat.broken) return;
-        boat.netTimer = 0.34; boat.netCooldown = 0.3;
+        var tool = getTool();
+        boat.netTimer = 0.34; boat.netCooldown = tool.cooldown;
         playSplash();
       }
 
-      function handlePointerDown(x, y) {
-        ensureAudio();
-        pointerDown = true; pointerX = x; pointerY = y;
-
+      function handleDown(x, y) {
+        ensureAudio(); pointerDown = true; pointerX = x; pointerY = y;
         if (phase === 'catch') {
-          boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, x));
-          triggerNet();
+          boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, x)); triggerNet();
         } else if (phase === 'prep') {
           var cx = W / 2, cy = H * 0.5;
           if (prepStep === 1) {
-            var hitOrgan = false;
             for (var o = 0; o < organs.length; o++) {
               var og = organs[o];
-              if (!og.removed) {
-                var ox = cx + og.ox * sf, oy = cy + og.oy * sf;
-                if (Math.hypot(x - ox, y - oy) < (og.r + 14) * sf) {
-                  og.removed = true; hitOrgan = true;
-                  playTone(340 + Math.random() * 140, 0.09, 'sine', 0.13, 180);
-                  spawnBurst(ox, oy, '#f28482', 8);
-                  addFloatText(ox, oy - 18, '清除 ' + og.label, '#fefae0');
-                }
+              if (!og.removed && Math.hypot(x - (cx + og.ox * sf), y - (cy + og.oy * sf)) < (og.r + 14) * sf) {
+                og.removed = true; playTone(360 + Math.random() * 120, 0.09, 'sine', 0.13, 180);
+                spawnBurst(cx + og.ox * sf, cy + og.oy * sf, '#f28482', 8);
+                addFloatText(cx + og.ox * sf, cy + og.oy * sf - 18, '清除 ' + og.label, '#fefae0');
+                break;
               }
             }
-            if (hitOrgan) {
-              var leftO = 0;
-              for (var o2 = 0; o2 < organs.length; o2++) if (!organs[o2].removed) leftO++;
-              if (leftO === 0) {
-                prepStep = 2;
-                progressPill.textContent = '步驟 3 / 4';
-                hintBanner.textContent = '✨ 左右刮除魚鱗（共 ' + currentPrep.scales + ' 片）';
-                playTone(660, 0.14, 'triangle');
-              }
+            if (organs.every(function(it) { return it.removed; })) {
+              prepStep = 2; progressPill.textContent = '步驟 3 / 4';
+              hintBanner.textContent = '✨ 左右滑動刮除銀亮層疊魚鱗';
+              playTone(660, 0.14, 'triangle');
             }
           } else if (prepStep === 3) {
-            saltShakes += 1;
-            playTone(1050 + Math.random() * 320, 0.07, 'sine', 0.1);
-            for (var i = 0; i < 9; i++) {
-              saltDots.push({ x: cx + (Math.random() - 0.5) * 190 * sf, y: cy + (Math.random() - 0.5) * 65 * sf });
-            }
+            saltShakes++; playTone(1050 + Math.random() * 300, 0.07, 'sine', 0.1);
+            for (var i = 0; i < 10; i++) saltDots.push({ x: cx + (Math.random() - 0.5) * 190 * sf, y: cy + (Math.random() - 0.5) * 65 * sf });
             if (saltShakes >= currentPrep.salt) {
-              playSuccessFanfare();
-              spawnBurst(cx, cy, '#ffffff', 18);
-              if (prepLevel < 2) {
-                showStageClear(
-                  currentPrep.name + ' 處理完成！',
-                  '🧂 太俐落了！接著挑戰體型更大的<b>鬼頭刀（男人魚）</b>！',
-                  '處理鬼頭刀',
-                  function() { initPrepStage(2); }
-                );
-              } else {
-                showStageClear(
-                  '殺魚料理大師！',
-                  '🧂 已依照真實魚體結構清理鰓、肝、膽、鰾與胃腸，接著把飛魚拿去陽光下曬乾吧！',
-                  '進入第 3 關',
-                  function() { initDryStage(1); }
-                );
-              }
-            } else {
-              hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentPrep.salt + '）';
-            }
+              playFanfare();
+              if (prepLevel < 2) showStageClear(currentPrep.name + ' 完成！', '接下來挑戰體型更大的<b>鬼頭刀</b>！', '繼續殺鬼頭刀', function() { initPrepStage(2); });
+              else showStageClear('殺魚料理完成！', '魚鱗與真實內臟已全數清理乾淨，進入曬魚挑戰！', '進入曬魚 Lv.1', function() { initDryStage(1); });
+            } else hintBanner.textContent = '🧂 點擊撒海鹽（' + saltShakes + ' / ' + currentPrep.salt + '）';
           }
         } else if (phase === 'dry') {
+          // 趕小鳥
           for (var j = birds.length - 1; j >= 0; j--) {
             var b = birds[j];
             if (Math.hypot(x - b.x, y - b.y) < 52 * sf) {
-              playBirdChirp();
-              spawnBurst(b.x, b.y, '#ffe599', 12);
-              addFloatText(b.x, b.y - 20, '趕跑！', '#fefae0');
-              if (b.carrying) {
-                var rf = b.carrying; rf.stolenBy = null; rf.hung = false; rf.x = rf.homeX; rf.y = rf.homeY;
-                updateDryProgress();
-              }
-              birds.splice(j, 1);
-              return;
+              playChirp(); spawnBurst(b.x, b.y, '#ffe599', 10); addFloatText(b.x, b.y - 18, '趕跑小鳥！', '#fefae0');
+              if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; updateDryProgress(); }
+              birds.splice(j, 1); return;
             }
           }
-          for (var k = 0; k < rackFish.length; k++) {
-            var f = rackFish[k];
-            if (!f.hung && !f.stolenBy && Math.hypot(x - f.x, y - f.y) < 56 * sf) {
-              draggingFish = f; playTone(520, 0.08, 'sine'); break;
+          // 趕小狗
+          for (var d = dogs.length - 1; d >= 0; d--) {
+            var dg = dogs[d];
+            if (Math.hypot(x - dg.x, y - dg.y) < 58 * sf) {
+              playBark(); spawnBurst(dg.x, dg.y, '#fed7aa', 10); addFloatText(dg.x, dg.y - 24, '汪！快跑！', '#fff');
+              dg.scared = true; dg.vx = dg.x > W / 2 ? 260 : -260; return;
+            }
+          }
+          if (!tarpCovered) {
+            for (var k = 0; k < rackFish.length; k++) {
+              var f = rackFish[k];
+              if (!f.hung && !f.stolenBy && Math.hypot(x - f.x, y - f.y) < 56 * sf) { draggingFish = f; playTone(520, 0.08, 'sine'); break; }
             }
           }
         }
       }
 
-      function handlePointerMove(x, y) {
+      function handleMove(x, y) {
         var dx = x - pointerX; pointerX = x; pointerY = y;
-        if (phase === 'catch') {
-          boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, x));
-        } else if (phase === 'prep' && pointerDown) {
+        if (phase === 'catch') boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, x));
+        else if (phase === 'prep' && pointerDown) {
           var cx = W / 2, cy = H * 0.5;
-          if (prepStep === 0) {
-            if (Math.abs(y - (cy + 14 * sf)) < 54 * sf && Math.abs(x - cx) < 135 * sf) {
-              cutProgress += Math.abs(dx) / (155 * sf);
-              if (Math.random() < 0.25) playScrape();
-              if (cutProgress >= 1) {
-                cutProgress = 1; prepStep = 1;
-                progressPill.textContent = '步驟 2 / 4';
-                hintBanner.textContent = '🫧 點擊清理真實內臟：鰓、肝、膽、鰾、胃腸';
-                playTone(620, 0.14, 'triangle');
-              }
-            }
+          if (prepStep === 0 && Math.abs(y - (cy + 14 * sf)) < 54 * sf && Math.abs(x - cx) < 135 * sf) {
+            cutProgress += Math.abs(dx) / (150 * sf); if (Math.random() < 0.25) playScrape();
+            if (cutProgress >= 1) { cutProgress = 1; prepStep = 1; progressPill.textContent = '步驟 2 / 4'; hintBanner.textContent = '🫧 點擊清理真實內臟：鰓、肝、膽囊、鰾、胃腸'; playTone(620, 0.14, 'triangle'); }
           } else if (prepStep === 2) {
             var hit = false;
             for (var i = 0; i < scales.length; i++) {
               var s = scales[i];
-              if (!s.removed) {
-                var sx = cx + s.ox * sf, sy = cy + s.oy * sf;
-                if (Math.hypot(x - sx, y - sy) < 38 * sf) {
-                  s.removed = true; s.vx = (Math.random() - 0.5) * 200; s.vy = -140 - Math.random() * 90;
-                  hit = true; spawnBurst(sx, sy, '#e0fbfc', 4);
-                }
+              if (!s.removed && Math.hypot(x - (cx + s.ox * sf), y - (cy + s.oy * sf)) < 38 * sf) {
+                s.removed = true; s.vx = (Math.random() - 0.5) * 200; s.vy = -140 - Math.random() * 90; hit = true; spawnBurst(cx + s.ox * sf, cy + s.oy * sf, '#e0fbfc', 4);
               }
             }
             if (hit) playScrape();
-            var left = 0;
-            for (var j = 0; j < scales.length; j++) if (!scales[j].removed) left++;
-            if (left === 0) {
-              prepStep = 3;
-              progressPill.textContent = '步驟 4 / 4';
-              hintBanner.textContent = '🧂 點擊撒海鹽（0 / ' + currentPrep.salt + '）';
-              playTone(720, 0.15, 'triangle');
+            if (scales.every(function(it) { return it.removed; })) {
+              prepStep = 3; progressPill.textContent = '步驟 4 / 4'; hintBanner.textContent = '🧂 點擊撒海鹽（0 / ' + currentPrep.salt + '）'; playTone(720, 0.15, 'triangle');
             }
           }
-        } else if (phase === 'dry' && draggingFish) {
-          draggingFish.x = x; draggingFish.y = y;
-        }
+        } else if (phase === 'dry' && draggingFish) { draggingFish.x = x; draggingFish.y = y; }
       }
 
-      function handlePointerUp() {
+      function handleUp() {
         pointerDown = false;
         if (phase === 'dry' && draggingFish) {
           var rackY = H * 0.36;
           if (Math.abs(draggingFish.y - rackY) < 100 * sf) {
-            draggingFish.hung = true; draggingFish.x = draggingFish.slotX; draggingFish.y = rackY + 46 * sf;
-            playTone(680, 0.14, 'triangle');
-            spawnBurst(draggingFish.x, draggingFish.y - 18, '#ffe599', 12);
-            var hungCount = updateDryProgress();
-            if (hungCount === dryGoal) {
+            draggingFish.hung = true; draggingFish.x = draggingFish.slotX; draggingFish.y = rackY + 44 * sf;
+            playTone(680, 0.14, 'triangle'); spawnBurst(draggingFish.x, draggingFish.y - 18, '#ffe599', 10);
+            if (updateDryProgress() === dryGoal && !rainEvent) {
               setTimeout(function() {
-                playSuccessFanfare();
-                if (dryLevel < 2) {
-                  showStageClear('日曬 Lv.1 完成！', '☀️ 接下來一次要曬 <b>5 隻魚乾</b>，小心小鳥俯衝！', '挑戰 Lv.2', function() { initDryStage(2); });
-                } else {
-                  recordEvent('win', '完成飛魚季全破');
-                  phase = 'end'; hintBanner.style.display = 'none'; endOverlay.classList.remove('hidden');
-                }
+                playFanfare();
+                if (dryLevel < 3) showStageClear('曬魚 Lv.' + dryLevel + ' 完成！', '下一關難度提升，準備迎接更多搗蛋鬼！', '挑戰 Lv.' + (dryLevel + 1), function() { initDryStage(dryLevel + 1); });
+                else { recordEvent('win', '完成曬魚 3 關全破'); phase = 'end'; tarpBtn.style.display = 'none'; hintBanner.style.display = 'none'; endOverlay.classList.remove('hidden'); }
               }, 420);
             }
-          } else {
-            draggingFish.x = draggingFish.homeX; draggingFish.y = draggingFish.homeY;
-          }
+          } else { draggingFish.x = draggingFish.homeX; draggingFish.y = draggingFish.homeY; }
           draggingFish = null;
         }
       }
 
-      canvas.addEventListener('mousedown', function(e) { handlePointerDown(e.clientX, e.clientY); });
-      window.addEventListener('mousemove', function(e) { handlePointerMove(e.clientX, e.clientY); });
-      window.addEventListener('mouseup', handlePointerUp);
-      canvas.addEventListener('touchstart', function(e) { if (e.touches.length > 0) handlePointerDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      canvas.addEventListener('touchmove', function(e) { if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener('touchend', handlePointerUp);
+      canvas.addEventListener('mousedown', function(e) { handleDown(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', function(e) { handleMove(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', handleUp);
+      canvas.addEventListener('touchstart', function(e) { if (e.touches.length) handleDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', function(e) { if (e.touches.length) handleMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', handleUp);
 
+      // ===== 繪圖更新 =====
       function update(dt) {
         elapsed += dt;
         if (shakeTime > 0) shakeTime -= dt;
         if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
-
-        for (var c = 0; c < clouds.length; c++) {
-          clouds[c].x += clouds[c].spd * dt; if (clouds[c].x > 1.25) clouds[c].x = -0.25;
-        }
-        for (var i = particles.length - 1; i >= 0; i--) {
-          var p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-          if (p.life <= 0) particles.splice(i, 1);
-        }
-        for (var j = floatingTexts.length - 1; j >= 0; j--) {
-          var t = floatingTexts[j]; t.y -= 48 * dt; t.life -= dt;
-          if (t.life <= 0) floatingTexts.splice(j, 1);
-        }
+        for (var i = particles.length - 1; i >= 0; i--) { var p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) particles.splice(i, 1); }
+        for (var j = floatingTexts.length - 1; j >= 0; j--) { var t = floatingTexts[j]; t.y -= 48 * dt; t.life -= dt; if (t.life <= 0) floatingTexts.splice(j, 1); }
         if (phase === 'broken') {
-          for (var bs = 0; bs < boatShards.length; bs++) {
-            var sh = boatShards[bs]; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 460 * dt; sh.rot += sh.vr * dt;
-          }
+          for (var bs = 0; bs < boatShards.length; bs++) { var sh = boatShards[bs]; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 460 * dt; sh.rot += sh.vr * dt; }
           return;
         }
 
         if (phase === 'catch') {
+          var st = getStage(), tool = getTool();
+          if (reefHitCooldown > 0) reefHitCooldown -= dt;
+
+          // 不穩定天氣切換
+          if (st.weatherMode === 'unstable') {
+            weatherTimer -= dt;
+            if (weatherTimer <= 0) {
+              var opts = ['calm', 'windy', 'storm'];
+              weatherState = opts[(opts.indexOf(weatherState) + 1) % 3];
+              weatherTimer = 6 + Math.random() * 4;
+              updateWeatherBadge();
+              if (weatherState === 'storm') { playThunder(); flashAlpha = 0.35; addFloatText(W / 2, H * 0.28, '⛈️ 突發雷雨！', '#dbeafe'); }
+            }
+          }
+          // 洋流方向切換與推動
+          if (st.current > 0) {
+            currentTimer -= dt;
+            if (currentTimer <= 0) { currentForce = -currentForce; currentTimer = 5; }
+            boat.x += currentForce * dt * 0.65;
+          }
           var dir = 0; if (keys.left) dir -= 1; if (keys.right) dir += 1;
           boat.x += dir * boat.speed * dt;
           boat.x = Math.max(55 * sf, Math.min(W - 55 * sf, boat.x));
-          boat.tilt = Math.sin(elapsed * 3.0) * 0.04 + dir * 0.04;
+          boat.tilt = Math.sin(elapsed * (weatherState === 'storm' ? 4.8 : 3.0)) * (weatherState === 'storm' ? 0.08 : 0.04) + dir * 0.04;
           if (boat.netTimer > 0) boat.netTimer -= dt;
           if (boat.netCooldown > 0) boat.netCooldown -= dt;
 
+          // 暗礁移動與碰撞
+          for (var rf = 0; rf < reefs.length; rf++) {
+            var re = reefs[rf];
+            re.x += re.vx * dt;
+            if (re.x < 40 || re.x > W - 40) re.vx *= -1;
+            if (reefHitCooldown <= 0 && Math.abs(re.x - boat.x) < re.r + 36 * sf) {
+              reefHitCooldown = 1.6; shakeTime = 0.28; catchScore = Math.max(0, catchScore - 1);
+              progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
+              playTone(150, 0.2, 'sawtooth', 0.16, 70);
+              addFloatText(boat.x, boat.y - 65, '撞到暗礁 -1', '#fca5a5');
+            }
+          }
+
+          // 雨滴
+          if (weatherState === 'storm') {
+            for (var rdi = 0; rdi < 3; rdi++) rainDrops.push({ x: Math.random() * W, y: -10, vy: 580 + Math.random() * 140 });
+            for (var rdj = rainDrops.length - 1; rdj >= 0; rdj--) { rainDrops[rdj].y += rainDrops[rdj].vy * dt; rainDrops[rdj].x -= 90 * dt; if (rainDrops[rdj].y > H) rainDrops.splice(rdj, 1); }
+          }
+
           spawnTimer -= dt;
           if (spawnTimer <= 0) {
-            var isDolphin = Math.random() < 0.14;
-            var spec = isDolphin ? { id: 'dolphin', name: '海豚', score: 0, r: 28 } : fishCatalog[Math.floor(Math.random() * fishCatalog.length)];
+            var isDolphin = Math.random() < st.dolphinRate;
+            var spec;
+            if (isDolphin) spec = { id: 'dolphin', name: '海豚', score: 0, r: 28 };
+            else if (tool.id === 'torch' && Math.random() < 0.48) spec = fishCatalog[2]; // 火把吸飛魚
+            else spec = fishCatalog[Math.floor(Math.random() * fishCatalog.length)];
+
             var fromLeft = Math.random() < 0.5;
-            var sx, sy, vx, vy, grav;
-            var spdM = 1 + (catchLevel - 1) * 0.18;
-            if (catchLevel === 1) {
-              sx = fromLeft ? -40 : W + 40; sy = SEA_Y + 30 * sf;
-              vx = (fromLeft ? 1 : -1) * (165 + Math.random() * 60) * sf;
-              vy = -(310 + Math.random() * 60) * sf; grav = 330 * sf;
-            } else {
-              sx = Math.random() < 0.7 ? W * (0.12 + Math.random() * 0.76) : (fromLeft ? -40 : W + 40);
-              sy = SEA_Y + 36 * sf;
-              vx = (sx < 0 ? 1 : (sx > W ? -1 : (Math.random() - 0.5) * 2)) * (190 + Math.random() * 90) * spdM * sf;
-              vy = -(350 + Math.random() * 80) * spdM * sf; grav = 350 * sf;
-            }
-            fishes.push({ x: sx, y: sy, vx: vx, vy: vy, gravity: grav, r: spec.r * sf, wing: Math.random() * 6, spec: spec });
+            var spdM = 1 + (st.id - 1) * 0.08 + (weatherState === 'windy' ? 0.15 : 0);
+            fishes.push({
+              x: fromLeft ? -40 : W + 40, y: SEA_Y + 34 * sf,
+              vx: (fromLeft ? 1 : -1) * (175 + Math.random() * 70) * spdM * sf,
+              vy: -(335 + Math.random() * 75) * spdM * sf, gravity: 340 * sf,
+              r: spec.r * sf, wing: Math.random() * 6, spec: spec
+            });
             playSplash();
-            spawnTimer = Math.max(0.4, 1.0 - catchLevel * 0.15) + Math.random() * 0.3;
+            spawnTimer = Math.max(0.45, 1.05 - st.id * 0.07);
           }
 
           var netOn = boat.netTimer > 0;
-          var bScale = sf * (boat.big ? 1.24 : 1.0);
-          var netVisualR = 72 * (boat.big ? 1.22 : 1.0) * bScale;
-          var netX = boat.x;
-          var netY = boat.y - 84 * bScale;
+          var bScale = sf * (boat.big ? 1.2 : 1.0);
+          var netVisualR = 68 * tool.radiusMul * bScale;
+          var netX = boat.x, netY = boat.y - tool.reachY * bScale;
 
           for (var k = fishes.length - 1; k >= 0; k--) {
-            var f = fishes[k];
-            f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.gravity * dt; f.wing += dt * 16;
-            if (netOn && Math.hypot(f.x - netX, f.y - netY) <= (netVisualR * 0.85)) {
-              if (f.spec.id === 'dolphin') {
-                fishes.splice(k, 1); triggerDolphinPenalty(); return;
-              }
-              catchScore += f.spec.score;
-              var col = f.spec.score === 3 ? '#ffe599' : (f.spec.score === 2 ? '#b7e4c7' : '#ffffff');
-              playTone(480 + f.spec.score * 130, 0.14, 'triangle', 0.13);
-              spawnBurst(f.x, f.y, col, 12);
-              addFloatText(f.x, f.y - 16, f.spec.name + ' +' + f.spec.score, col);
+            var f = fishes[k]; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += f.gravity * dt; f.wing += dt * 16;
+            if (netOn && Math.hypot(f.x - netX, f.y - netY) <= netVisualR * 0.9) {
+              if (f.spec.id === 'dolphin') { fishes.splice(k, 1); triggerDolphinPenalty(); return; }
+              var pts = f.spec.score + (tool.id === 'rod' && f.spec.group === '男人魚' ? 1 : 0);
+              catchScore += pts;
+              playTone(480 + pts * 120, 0.14, 'triangle', 0.13);
+              spawnBurst(f.x, f.y, '#ffe599', 10);
+              addFloatText(f.x, f.y - 16, f.spec.name + ' +' + pts, '#ffe599');
               fishes.splice(k, 1);
               progressPill.textContent = '分數 ' + catchScore + ' / ' + catchGoal;
-
               if (catchScore >= catchGoal) {
-                playSuccessFanfare();
-                if (catchLevel === 1) {
-                  showStageClear(
-                    '🎉 滿 10 分！換大艘拼板舟！',
-                    '🚣 <b>跳級獎勵：</b>你已掌握男人魚(+3)、女人魚(+2)、老人魚(+1)！<br>現在換上<b>大艘拼板舟</b>，漁網範圍變得更大，繼續挑戰 Lv.2（目標 22 分）！',
-                    '搭上大船出發！',
-                    function() { startCatchStage(2); }
-                  );
-                } else {
-                  showStageClear(
-                    '滿載而歸！',
-                    '🐟 <b>達悟族的魚類分配智慧：</b><br>男人魚（鬼頭刀、石斑）、女人魚（飛魚、白毛）、老人魚（蝴蝶魚、角蝶），各有所屬。接著來寫實殺魚清理內臟囉！',
-                    '進入第 2 關',
-                    function() { initPrepStage(1); }
-                  );
-                }
+                clearedStages[st.id] = true;
+                try { localStorage.setItem('lanyu_cleared_v9', JSON.stringify(clearedStages)); } catch (e) {}
+                recordEvent('win', '通關 ' + st.name);
+                playFanfare();
+                showStageClear('🎉 ' + st.name + ' 捕魚成功！', '使用 <b>' + tool.name + '</b> 達成 ' + catchGoal + ' 分！<br>你可以接著練習「寫實殺魚」，或回地圖挑戰下一個漁場。', '去寫實殺魚！', function() { initPrepStage(1); });
                 return;
               }
               continue;
@@ -1013,393 +918,356 @@
           }
         } else if (phase === 'prep') {
           for (var m = 0; m < scales.length; m++) {
-            var s = scales[m];
-            if (s.removed && s.life > 0) { s.ox += s.vx * dt * 0.55; s.oy += s.vy * dt * 0.55; s.vy += 280 * dt; s.life -= dt * 1.3; }
+            var s = scales[m]; if (s.removed && s.life > 0) { s.ox += s.vx * dt * 0.55; s.oy += s.vy * dt * 0.55; s.vy += 280 * dt; s.life -= dt * 1.3; }
           }
         } else if (phase === 'dry') {
-          birdTimer -= dt;
-          if (birdTimer <= 0 && birds.length < 1 + dryLevel) {
-            var bLeft = Math.random() < 0.5;
-            var target = null;
-            for (var rfIdx = 0; rfIdx < rackFish.length; rfIdx++) {
-              if (rackFish[rfIdx].hung && !rackFish[rfIdx].stolenBy) { target = rackFish[rfIdx]; break; }
+          // 突然大雨事件（Lv.3）
+          if (dryLevel >= 3) {
+            if (!rainEvent) {
+              rainCooldown -= dt;
+              if (rainCooldown <= 0) {
+                rainEvent = true; rainTimer = 4.6; weatherPill.textContent = '⛈️ 突發大雨';
+                playThunder(); addFloatText(W / 2, H * 0.25, '⛈️ 快按「蓋棚布避雨」！', '#dbeafe');
+              }
+            } else {
+              rainTimer -= dt;
+              for (var ri = 0; ri < 4; ri++) rainDrops.push({ x: Math.random() * W, y: -10, vy: 560 });
+              for (var rj = rainDrops.length - 1; rj >= 0; rj--) { rainDrops[rj].y += rainDrops[rj].vy * dt; if (rainDrops[rj].y > H) rainDrops.splice(rj, 1); }
+              if (rainTimer <= 0) {
+                if (!tarpCovered) {
+                  // 沒蓋棚布，魚乾全部淋濕掉回地上
+                  for (var fi = 0; fi < rackFish.length; fi++) {
+                    if (rackFish[fi].hung) { rackFish[fi].hung = false; rackFish[fi].x = rackFish[fi].homeX; rackFish[fi].y = rackFish[fi].homeY; }
+                  }
+                  updateDryProgress();
+                  addFloatText(W / 2, H * 0.42, '💦 淋濕前功盡棄！', '#fca5a5');
+                } else {
+                  addFloatText(W / 2, H * 0.42, '✅ 成功守住魚乾！', '#bbf7d0');
+                }
+                rainEvent = false; rainCooldown = 6.5; weatherPill.textContent = '☀️ 烈日';
+              }
             }
-            birds.push({
-              x: bLeft ? -35 : W + 35, y: H * 0.16 + Math.random() * 60,
-              vx: (bLeft ? 1 : -1) * (80 + dryLevel * 22), vy: 0,
-              wing: Math.random() * 6, target: target, carrying: null
-            });
-            birdTimer = Math.max(1.3, 2.7 - dryLevel * 0.45);
+          }
+          // 小鳥
+          birdTimer -= dt;
+          if (birdTimer <= 0 && birds.length < 1 + Math.floor(dryLevel * 0.7)) {
+            var bl = Math.random() < 0.5, tgt = null;
+            for (var rfx = 0; rfx < rackFish.length; rfx++) if (rackFish[rfx].hung && !rackFish[rfx].stolenBy) { tgt = rackFish[rfx]; break; }
+            birds.push({ x: bl ? -35 : W + 35, y: H * 0.16 + Math.random() * 50, vx: (bl ? 1 : -1) * (88 + dryLevel * 18), vy: 0, wing: 0, target: tgt, carrying: null });
+            birdTimer = Math.max(1.5, 2.8 - dryLevel * 0.4);
           }
           for (var n = birds.length - 1; n >= 0; n--) {
             var b = birds[n]; b.wing += dt * 14;
-            if (b.target && !b.carrying && b.target.hung && !b.target.stolenBy) {
-              var dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy);
-              var sp = (95 + dryLevel * 25) * sf;
+            if (!tarpCovered && b.target && !b.carrying && b.target.hung && !b.target.stolenBy) {
+              var dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy), sp = (95 + dryLevel * 20) * sf;
               if (dist > 14) { b.x += (dx / dist) * sp * dt; b.y += (dy / dist) * sp * dt; }
-              else {
-                b.carrying = b.target; b.target.stolenBy = b;
-                b.vx = (b.x > W / 2 ? 1 : -1) * sp * 1.25; b.vy = -65 * sf;
-                playBirdChirp(); addFloatText(b.x, b.y - 20, '啊！被叼走了！', '#ffccd5');
-              }
+              else { b.carrying = b.target; b.target.stolenBy = b; b.vx = (b.x > W / 2 ? 1 : -1) * sp * 1.2; b.vy = -65 * sf; playChirp(); addFloatText(b.x, b.y - 20, '被小鳥叼走了！', '#ffccd5'); }
             } else { b.x += b.vx * dt; b.y += b.vy * dt; }
             if (b.carrying) { b.carrying.x = b.x; b.carrying.y = b.y + 18 * sf; }
-            if (b.x < -70 || b.x > W + 70 || b.y < -70) {
-              if (b.carrying) { var lost = b.carrying; lost.stolenBy = null; lost.hung = false; lost.x = lost.homeX; lost.y = lost.homeY; updateDryProgress(); }
-              birds.splice(n, 1);
+            if (b.x < -70 || b.x > W + 70 || b.y < -70) { if (b.carrying) { b.carrying.stolenBy = null; b.carrying.hung = false; b.carrying.x = b.carrying.homeX; b.carrying.y = b.carrying.homeY; updateDryProgress(); } birds.splice(n, 1); }
+          }
+          // 小狗（Lv.2 以上）
+          if (dryLevel >= 2) {
+            dogTimer -= dt;
+            if (dogTimer <= 0 && dogs.length < 1) {
+              var dl = Math.random() < 0.5;
+              var dtgt = null;
+              for (var dxi = 0; dxi < rackFish.length; dxi++) if (rackFish[dxi].hung && !rackFish[dxi].stolenBy) { dtgt = rackFish[dxi]; break; }
+              if (dtgt) {
+                dogs.push({ x: dl ? -40 : W + 40, y: H * 0.68, vx: (dl ? 1 : -1) * 95 * sf, jump: 0, target: dtgt, scared: false });
+              }
+              dogTimer = 4.2 - dryLevel * 0.5;
+            }
+            for (var di = dogs.length - 1; di >= 0; di--) {
+              var dg = dogs[di];
+              if (dg.scared) { dg.x += dg.vx * dt; }
+              else if (dg.target && dg.target.hung && !tarpCovered) {
+                var ddx = dg.target.x - dg.x;
+                if (Math.abs(ddx) > 16) dg.x += Math.sign(ddx) * 105 * sf * dt;
+                else {
+                  dg.jump += dt * 5;
+                  dg.y = H * 0.68 - Math.sin(Math.min(Math.PI, dg.jump)) * (H * 0.25);
+                  if (dg.jump >= Math.PI * 0.55) {
+                    dg.target.hung = false; dg.target.x = dg.target.homeX; dg.target.y = dg.target.homeY;
+                    updateDryProgress(); playBark(); addFloatText(dg.x, dg.y - 28, '小狗撞掉魚了！', '#fed7aa');
+                    dg.scared = true; dg.vx = dg.x > W / 2 ? 220 : -220; dg.y = H * 0.68;
+                  }
+                }
+              } else { dg.x += dg.vx * dt; }
+              if (dg.x < -80 || dg.x > W + 80) dogs.splice(di, 1);
             }
           }
         }
       }
 
+      // ===== 寫實繪圖函式 =====
       function drawRealisticFish(id, r, wing) {
-        var ink = '#1e1b18';
-        ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 1.4;
         if (id === 'dolphin') {
-          ctx.fillStyle = '#1d1e26';
+          ctx.fillStyle = '#1a1c24';
           ctx.beginPath(); ctx.moveTo(-4, -r * 0.32); ctx.quadraticCurveTo(-14, -r * 0.95, -20, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 1.4, -r * 0.45); ctx.lineTo(-r * 1.25, 0); ctx.lineTo(-r * 1.4, r * 0.45); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(r * 0.95, 2, r * 0.32, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.ellipse(-2, -r * 0.16, r * 0.55, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.55, -2, 2.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.58, -2, 1.4, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'flying') {
           var fg = ctx.createLinearGradient(0, -r * 0.38, 0, r * 0.38);
           fg.addColorStop(0, '#1f363d'); fg.addColorStop(0.5, '#709fb0'); fg.addColorStop(1, '#eef5f6');
-          ctx.fillStyle = '#1f363d';
-          ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.quadraticCurveTo(-r * 1.35, -r * 0.5, -r * 1.48, -r * 0.55);
-          ctx.lineTo(-r * 1.15, 0); ctx.lineTo(-r * 1.55, r * 0.65); ctx.quadraticCurveTo(-r * 1.25, r * 0.42, -r * 0.85, 0); ctx.fill();
-          ctx.fillStyle = fg;
-          ctx.beginPath();
-          ctx.moveTo(r * 1.1, 0); ctx.quadraticCurveTo(r * 0.5, -r * 0.36, -r * 0.9, -r * 0.12);
-          ctx.lineTo(-r * 0.9, r * 0.12); ctx.quadraticCurveTo(r * 0.3, r * 0.38, r * 1.1, 0); ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           var wf = Math.sin(wing || 0) * 5;
-          ctx.fillStyle = 'rgba(184, 212, 220, 0.82)';
-          ctx.beginPath(); ctx.moveTo(r * 0.35, -2); ctx.quadraticCurveTo(-r * 0.4, -r * 1.35 + wf, -r * 1.05, -r * 1.15 + wf);
-          ctx.quadraticCurveTo(-r * 0.55, -r * 0.4, -r * 0.2, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.68, -2, 3.6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.71, -2, 1.9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(184, 212, 220, 0.85)';
+          ctx.beginPath(); ctx.moveTo(r * 0.35, -2); ctx.quadraticCurveTo(-r * 0.4, -r * 1.35 + wf, -r * 1.05, -r * 1.15 + wf); ctx.lineTo(-r * 0.2, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.65, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.68, -2, 1.6, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'mahi') {
-          ctx.fillStyle = '#1d3557';
-          ctx.beginPath(); ctx.moveTo(r * 0.55, -r * 0.48); ctx.quadraticCurveTo(-r * 0.2, -r * 0.52, -r * 0.82, -r * 0.22);
-          ctx.lineTo(-r * 0.82, -r * 0.08); ctx.lineTo(r * 0.55, -r * 0.18); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(-r * 1.48, -r * 0.52); ctx.lineTo(-r * 1.18, 0); ctx.lineTo(-r * 1.48, r * 0.52); ctx.closePath(); ctx.fill();
           var mg = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.42);
           mg.addColorStop(0, '#2a6f97'); mg.addColorStop(0.55, '#e9d8a6'); mg.addColorStop(1, '#faf9f5');
-          ctx.fillStyle = mg;
-          ctx.beginPath();
-          ctx.moveTo(r * 1.12, -r * 0.05); ctx.quadraticCurveTo(r * 1.05, -r * 0.56, r * 0.52, -r * 0.42);
-          ctx.lineTo(-r * 0.98, -r * 0.08); ctx.lineTo(-r * 0.98, r * 0.12);
-          ctx.quadraticCurveTo(r * 0.35, r * 0.44, r * 1.12, r * 0.1); ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.1, r * 0.38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.08, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.75, -r * 0.08, 1.6, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'grouper') {
-          var gg = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.45);
-          gg.addColorStop(0, '#5a5343'); gg.addColorStop(1, '#b5ac9a');
-          ctx.fillStyle = '#4a4437';
-          ctx.beginPath(); ctx.arc(-r * 0.95, 0, r * 0.4, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 0.38);
-          for (var sp = 0; sp < 6; sp++) { ctx.lineTo(r * (0.24 - sp * 0.18), -r * 0.64); ctx.lineTo(r * (0.14 - sp * 0.18), -r * 0.36); }
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = gg;
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 1.0, r * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#26231c';
-          var spots = [[-0.5,-0.1],[-0.2,0.1],[0.1,-0.2],[0.35,0.05],[-0.3,0.22],[0.55,-0.12],[0.0,0.15]];
-          for (var si = 0; si < spots.length; si++) { ctx.beginPath(); ctx.arc(spots[si][0]*r, spots[si][1]*r, 2.5, 0, Math.PI * 2); ctx.fill(); }
-          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 3.4, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.64, -r * 0.12, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6b6557'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.98, r * 0.44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.6, -r * 0.1, 3.2, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'chub') {
-          var cg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5);
-          cg.addColorStop(0, '#5a6b6e'); cg.addColorStop(0.5, '#c9d4d6'); cg.addColorStop(1, '#f4f8f8');
-          ctx.fillStyle = '#4e5d60';
-          ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.lineTo(-r * 1.32, -r * 0.48); ctx.lineTo(-r * 1.1, 0); ctx.lineTo(-r * 1.32, r * 0.48); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = cg;
-          ctx.beginPath(); ctx.moveTo(r * 1.0, 0); ctx.quadraticCurveTo(r * 0.25, -r * 0.62, -r * 0.9, -r * 0.12);
-          ctx.lineTo(-r * 0.9, r * 0.12); ctx.quadraticCurveTo(r * 0.25, r * 0.62, r * 1.0, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.08, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#c9d4d6'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else if (id === 'butterfly') {
-          var bg = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.78);
-          bg.addColorStop(0, '#fff3b0'); bg.addColorStop(1, '#f4a261');
-          ctx.fillStyle = bg;
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.76, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1e1b18'; ctx.fillRect(r * 0.24, -r * 0.56, r * 0.18, r * 1.12);
-          ctx.beginPath(); ctx.moveTo(r * 0.72, -3); ctx.lineTo(r * 1.04, 2); ctx.lineTo(r * 0.72, 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f4d35e'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.76, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e1b18'; ctx.fillRect(r * 0.2, -r * 0.56, r * 0.18, r * 1.12);
         } else {
-          ctx.fillStyle = '#fcf6e8';
-          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.28, -r * 0.62, r * 0.26, r * 1.24);
-          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.16, -r * 0.56, r * 0.22, r * 1.12);
-          ctx.strokeStyle = '#fcf6e8'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.quadraticCurveTo(-r * 0.5, -r * 1.35, -r * 1.15, -r * 1.12); ctx.stroke();
+          ctx.fillStyle = '#fcf6e8'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.28, -r * 0.6, r * 0.24, r * 1.2);
+          ctx.fillStyle = '#f4d35e'; ctx.fillRect(r * 0.14, -r * 0.54, r * 0.22, r * 1.08);
         }
       }
 
+      // 寫實魚類內臟（鰓弓纖維/珍珠色魚鰾/暗紅肝臟/翡翠綠膽囊/盤繞胃腸）
       function drawRealisticOrgans() {
         for (var i = 0; i < organs.length; i++) {
           var og = organs[i]; if (og.removed) continue;
           ctx.save(); ctx.translate(og.ox, og.oy);
           if (og.key === 'gill') {
-            ctx.fillStyle = '#a4303f'; ctx.strokeStyle = '#5e141f'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI * 0.55, Math.PI * 1.45); ctx.lineTo(10, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = '#e58894';
-            for (var g = -8; g <= 8; g += 4) { ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-12, g); ctx.stroke(); }
+            var gg = ctx.createLinearGradient(-16, -16, 12, 16);
+            gg.addColorStop(0, '#c1121f'); gg.addColorStop(1, '#5e0b15');
+            ctx.fillStyle = gg; ctx.strokeStyle = '#3b0710'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(2, 0, 20, Math.PI * 0.58, Math.PI * 1.42); ctx.quadraticCurveTo(10, 0, 2, 19); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#ff99a8'; ctx.lineWidth = 1.3;
+            for (var g = -12; g <= 12; g += 3.5) { ctx.beginPath(); ctx.moveTo(4, g * 0.45); ctx.lineTo(-14, g); ctx.stroke(); }
           } else if (og.key === 'swim') {
-            var sg = ctx.createLinearGradient(0, -9, 0, 9);
-            sg.addColorStop(0, '#f4acb7'); sg.addColorStop(0.5, '#fff0f3'); sg.addColorStop(1, '#d88c9a');
-            ctx.fillStyle = sg; ctx.strokeStyle = '#8d5b64'; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.ellipse(0, 0, 36, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            var sg = ctx.createLinearGradient(0, -11, 0, 11);
+            sg.addColorStop(0, '#e5d4d9'); sg.addColorStop(0.42, '#fff5f7'); sg.addColorStop(1, '#b8949e');
+            ctx.fillStyle = sg; ctx.strokeStyle = '#855a66'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(0, 0, 38, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(200, 80, 90, 0.35)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(-26, -2); ctx.quadraticCurveTo(0, 5, 26, -3); ctx.stroke();
           } else if (og.key === 'liver') {
-            ctx.fillStyle = '#641220'; ctx.strokeStyle = '#3d0b14'; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            var lg = ctx.createLinearGradient(-18, -10, 18, 12);
+            lg.addColorStop(0, '#8d1c2e'); lg.addColorStop(1, '#420912');
+            ctx.fillStyle = lg; ctx.strokeStyle = '#2c060c'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(-16, -2); ctx.quadraticCurveTo(0, -15, 20, -4); ctx.quadraticCurveTo(22, 12, 4, 14); ctx.quadraticCurveTo(-18, 14, -16, -2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.ellipse(2, -5, 8, 2.5, -0.2, 0, Math.PI * 2); ctx.fill();
           } else if (og.key === 'gall') {
-            ctx.fillStyle = '#005f73'; ctx.strokeStyle = '#003049'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            var bg = ctx.createRadialGradient(-2, -2, 1, 0, 0, 8);
+            bg.addColorStop(0, '#52b788'); bg.addColorStop(0.5, '#1b4332'); bg.addColorStop(1, '#081c15');
+            ctx.fillStyle = bg; ctx.strokeStyle = '#081c15'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else {
-            ctx.fillStyle = '#e9c46a'; ctx.strokeStyle = '#8c6d23'; ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(18, -4); ctx.quadraticCurveTo(0, 16, -22, 4);
-            ctx.quadraticCurveTo(-26, -6, -12, -8); ctx.quadraticCurveTo(2, 4, 18, -4);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#6c4f3d'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(16, -6); ctx.bezierCurveTo(24, 14, -4, 18, -16, 4); ctx.bezierCurveTo(-24, -4, -10, -12, -2, -2); ctx.stroke();
+            ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 5; ctx.stroke();
+            ctx.strokeStyle = '#faedcd'; ctx.lineWidth = 1.4; ctx.stroke();
           }
-          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.6;
           ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
-          ctx.strokeText(og.label, 0, -14); ctx.fillText(og.label, 0, -14);
+          ctx.strokeText(og.label, 0, -16); ctx.fillText(og.label, 0, -16);
           ctx.restore();
         }
-      }
-
-      function drawPaperTexture() {
-        ctx.fillStyle = 'rgba(255, 248, 232, 0.08)';
-        for (var i = 0; i < 45; i++) {
-          ctx.fillRect((i * 97) % W, (i * 151) % H, 2, 2);
-        }
-      }
-
-      function drawGhibliClouds() {
-        for (var i = 0; i < clouds.length; i++) {
-          var c = clouds[i], cx = c.x * W, cy = c.y * SEA_Y, s = c.s * sf;
-          ctx.fillStyle = '#fcf6e8';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
-          ctx.arc(cx + 22 * s, cy - 12 * s, 30 * s, 0, Math.PI * 2);
-          ctx.arc(cx + 48 * s, cy - 4 * s, 24 * s, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function drawBoatEye(cx, cy, r) {
-        ctx.save(); ctx.translate(cx, cy);
-        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fcf6e8'; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
-        for (var i = 0; i < 8; i++) {
-          var a = (Math.PI * 2 * i) / 8;
-          ctx.fillStyle = i % 2 === 0 ? '#b83b3b' : '#2b241f';
-          ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35);
-          ctx.lineTo(Math.cos(a - 0.22) * r * 0.72, Math.sin(a - 0.22) * r * 0.72);
-          ctx.lineTo(Math.cos(a + 0.22) * r * 0.72, Math.sin(a + 0.22) * r * 0.72);
-          ctx.closePath(); ctx.fill();
-        }
-        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      function drawFishingNet(isSwing) {
-        ctx.save();
-        var r = (isSwing ? 72 : 42) * (boat.big ? 1.22 : 1.0);
-        var ny = isSwing ? -84 : -68;
-        ctx.strokeStyle = '#c89666'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(18, -50); ctx.lineTo(0, ny + r * 0.65); ctx.stroke();
-        ctx.fillStyle = isSwing ? 'rgba(252, 246, 232, 0.4)' : 'rgba(252, 246, 232, 0.2)';
-        ctx.strokeStyle = isSwing ? '#ffe599' : '#fcf6e8';
-        ctx.lineWidth = isSwing ? 4 : 2.5;
-        ctx.beginPath(); ctx.arc(0, ny, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.save(); ctx.clip();
-        ctx.strokeStyle = isSwing ? 'rgba(255, 229, 153, 0.75)' : 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 1.5;
-        for (var x = -r; x <= r; x += 18) { ctx.beginPath(); ctx.moveTo(x, ny - r); ctx.lineTo(x, ny + r); ctx.stroke(); }
-        for (var y = ny - r; y <= ny + r; y += 18) { ctx.beginPath(); ctx.moveTo(-r, y); ctx.lineTo(r, y); ctx.stroke(); }
-        ctx.restore();
-        ctx.restore();
       }
 
       function drawCatchScene() {
+        var st = getStage(), tool = getTool();
         var sky = ctx.createLinearGradient(0, 0, 0, SEA_Y);
-        sky.addColorStop(0, '#629cc4'); sky.addColorStop(0.65, '#c6dfec'); sky.addColorStop(1, '#f7e5d2');
+        if (st.isNight) { sky.addColorStop(0, '#0b192c'); sky.addColorStop(1, '#1e3a5f'); }
+        else if (weatherState === 'storm') { sky.addColorStop(0, '#334155'); sky.addColorStop(1, '#64748b'); }
+        else { sky.addColorStop(0, '#5a99c2'); sky.addColorStop(1, '#f7e5d2'); }
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SEA_Y);
-        ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(W * 0.78, SEA_Y * 0.34, 28 * sf, 0, Math.PI * 2); ctx.fill();
-        drawGhibliClouds();
-
-        ctx.fillStyle = '#5c9d7e';
-        ctx.beginPath(); ctx.moveTo(0, SEA_Y); ctx.quadraticCurveTo(W * 0.25, SEA_Y - 102 * sf, W * 0.62, SEA_Y); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#477e66';
-        ctx.beginPath(); ctx.moveTo(W * 0.36, SEA_Y); ctx.quadraticCurveTo(W * 0.72, SEA_Y - 76 * sf, W, SEA_Y); ctx.closePath(); ctx.fill();
 
         var sea = ctx.createLinearGradient(0, SEA_Y, 0, H);
-        sea.addColorStop(0, '#50a6c2'); sea.addColorStop(1, '#1d4e6e');
+        sea.addColorStop(0, st.isNight ? '#1b4965' : '#4fa3c2'); sea.addColorStop(1, '#0f2d42');
         ctx.fillStyle = sea; ctx.fillRect(0, SEA_Y, W, H - SEA_Y);
 
-        ctx.strokeStyle = 'rgba(252, 246, 232, 0.32)'; ctx.lineWidth = 3;
-        for (var w = 0; w < 3; w++) {
-          ctx.beginPath();
-          var wy = SEA_Y + 26 * sf + w * 46 * sf;
-          for (var x = 0; x <= W; x += 24) {
-            var yy = wy + Math.sin((x * 0.03) + elapsed * (2 + w * 0.5)) * 5;
-            if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        // 洋流線條提示
+        if (st.current > 0) {
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)'; ctx.lineWidth = 3;
+          var dirSign = Math.sign(currentForce) || 1;
+          for (var c = 0; c < 4; c++) {
+            var cy = SEA_Y + 34 * sf + c * 38 * sf;
+            var offset = ((elapsed * Math.abs(currentForce) * dirSign) % 140);
+            for (var cx = -140; cx < W + 140; cx += 140) {
+              ctx.beginPath(); ctx.moveTo(cx + offset, cy); ctx.lineTo(cx + offset + 38 * dirSign, cy); ctx.stroke();
+            }
           }
-          ctx.stroke();
         }
 
+        // 暗礁
+        for (var ri = 0; ri < reefs.length; ri++) {
+          var re = reefs[ri];
+          ctx.fillStyle = '#3d3a36'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(re.x - re.r, boat.y + 18); ctx.lineTo(re.x - re.r * 0.5, boat.y - 24 * sf);
+          ctx.lineTo(re.x + re.r * 0.2, boat.y - 30 * sf); ctx.lineTo(re.x + re.r, boat.y + 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(re.x - re.r * 1.1, boat.y + 14); ctx.lineTo(re.x + re.r * 1.1, boat.y + 14); ctx.stroke();
+        }
+
+        // 魚群
         for (var i = 0; i < fishes.length; i++) {
-          var f = fishes[i];
-          ctx.save(); ctx.translate(f.x, f.y);
-          ctx.rotate(Math.atan2(f.vy, f.vx));
-          drawRealisticFish(f.spec.id, f.r, f.wing);
-          ctx.restore();
+          var f = fishes[i]; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(Math.atan2(f.vy, f.vx));
+          drawRealisticFish(f.spec.id, f.r, f.wing); ctx.restore();
         }
 
+        // 火把夜光錐
+        if (st.isNight && tool.id === 'torch') {
+          var grad = ctx.createRadialGradient(boat.x, boat.y - 60, 10, boat.x, boat.y - 60, 210 * sf);
+          grad.addColorStop(0, 'rgba(255, 224, 130, 0.36)'); grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(boat.x, boat.y - 60, 210 * sf, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 拼板舟與工具
         if (boat.broken) {
           for (var bs = 0; bs < boatShards.length; bs++) {
-            var sh = boatShards[bs];
-            ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
-            ctx.fillStyle = sh.c; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2;
-            ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h); ctx.strokeRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
-            ctx.restore();
+            var sh = boatShards[bs]; ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
+            ctx.fillStyle = sh.c; ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h); ctx.restore();
           }
         } else {
-          var bScale = sf * (boat.big ? 1.24 : 1.0);
+          var bScale = sf * (boat.big ? 1.2 : 1.0);
           ctx.save(); ctx.translate(boat.x, boat.y); ctx.scale(bScale, bScale); ctx.rotate(boat.tilt);
-          drawFishingNet(boat.netTimer > 0);
-          ctx.fillStyle = '#d4a373'; ctx.fillRect(-10, -40, 7, 22); ctx.fillRect(3, -40, 7, 22);
-          ctx.fillStyle = '#fcf6e8'; ctx.fillRect(-12, -46, 24, 10);
-          ctx.fillStyle = '#d4a373'; ctx.fillRect(-13, -74, 26, 28);
-          ctx.fillStyle = '#2b241f'; ctx.fillRect(-13, -72, 7, 22); ctx.fillRect(6, -72, 7, 22);
-          ctx.fillStyle = '#d4a373'; ctx.beginPath(); ctx.arc(0, -88, 13, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(0, -91, 13, Math.PI, Math.PI * 2); ctx.fill();
+          // 漁網 / 釣竿
+          var nr = (boat.netTimer > 0 ? 68 : 38) * tool.radiusMul;
+          var ny = -tool.reachY;
+          ctx.strokeStyle = '#c89666'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(14, -46); ctx.lineTo(0, ny + nr * 0.5); ctx.stroke();
+          ctx.fillStyle = boat.netTimer > 0 ? 'rgba(255,244,204,0.38)' : 'rgba(255,255,255,0.18)';
+          ctx.strokeStyle = boat.netTimer > 0 ? '#ffe599' : '#fcf6e8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, ny, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-          ctx.beginPath();
-          ctx.moveTo(-84, -34); ctx.quadraticCurveTo(-72, 10, -46, 22); ctx.lineTo(46, 22);
-          ctx.quadraticCurveTo(72, 10, 84, -34); ctx.quadraticCurveTo(64, -2, 46, -6);
-          ctx.lineTo(-46, -6); ctx.quadraticCurveTo(-64, -2, -84, -34); ctx.closePath();
-          ctx.fillStyle = '#fcf6e8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#2b241f'; ctx.stroke();
-          ctx.save(); ctx.clip();
-          ctx.fillStyle = '#b83b3b'; ctx.fillRect(-90, 4, 180, 12);
-          ctx.fillStyle = '#2b241f'; ctx.fillRect(-90, 14, 180, 14);
+          // 船身
+          ctx.beginPath(); ctx.moveTo(-80, -30); ctx.quadraticCurveTo(-68, 12, -44, 22); ctx.lineTo(44, 22);
+          ctx.quadraticCurveTo(68, 12, 80, -30); ctx.quadraticCurveTo(60, -4, 42, -6); ctx.lineTo(-42, -6); ctx.closePath();
+          ctx.fillStyle = '#fcf6e8'; ctx.fill(); ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = '#b83b3b'; ctx.fillRect(-52, 4, 104, 10);
           ctx.restore();
-          drawBoatEye(-58, -8, 12); drawBoatEye(58, -8, 12);
-          ctx.restore();
+        }
+
+        // 雨滴
+        if (weatherState === 'storm') {
+          ctx.strokeStyle = 'rgba(224,242,254,0.75)'; ctx.lineWidth = 2;
+          for (var rdi = 0; rdi < rainDrops.length; rdi++) { var rd = rainDrops[rdi]; ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 5, rd.y + 18); ctx.stroke(); }
         }
       }
 
       function drawPrepScene() {
-        ctx.fillStyle = '#684e3b'; ctx.fillRect(0, 0, W, H);
-        var bw = Math.min(W * 0.92, 470), bh = 260 * sf;
-        ctx.fillStyle = '#e6ccb2'; ctx.strokeStyle = '#4a3525'; ctx.lineWidth = 10;
+        ctx.fillStyle = '#5c4033'; ctx.fillRect(0, 0, W, H);
+        var bw = Math.min(W * 0.92, 480), bh = 270 * sf;
+        ctx.fillStyle = '#e6ccb2'; ctx.strokeStyle = '#3b281c'; ctx.lineWidth = 10;
         ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, 22); ctx.fill(); ctx.stroke();
 
         ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sf, sf);
-        ctx.fillStyle = '#8fa6a6'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-165, -36); ctx.lineTo(-150, 0); ctx.lineTo(-165, 36); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = currentPrep.id === 'mahi' ? '#c9c37a' : '#a9bcbc';
-        ctx.beginPath(); ctx.ellipse(0, 0, 130, 56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#eef2f2';
-        ctx.beginPath(); ctx.ellipse(0, 22, 108, 28, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2b241f'; ctx.beginPath(); ctx.arc(96, -12, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(99, -15, 3, 0, Math.PI * 2); ctx.fill();
+        // 尾鰭與魚身
+        ctx.fillStyle = '#6c8b99'; ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(-168, -40); ctx.lineTo(-152, 0); ctx.lineTo(-168, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+        var bodyG = ctx.createLinearGradient(0, -58, 0, 58);
+        bodyG.addColorStop(0, currentPrep.id === 'mahi' ? '#2c6e78' : '#355c7d');
+        bodyG.addColorStop(0.45, currentPrep.id === 'mahi' ? '#c9c37a' : '#a8c6d1');
+        bodyG.addColorStop(1, '#f4f7f7');
+        ctx.fillStyle = bodyG; ctx.beginPath(); ctx.ellipse(0, 0, 134, 58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 魚眼
+        ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.arc(98, -12, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(101, -15, 3.2, 0, Math.PI * 2); ctx.fill();
 
         if (prepStep === 0) {
           ctx.setLineDash([8, 8]); ctx.strokeStyle = '#b83b3b'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(-88, 16); ctx.lineTo(74, 16); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(-88, 16); ctx.lineTo(76, 16); ctx.stroke(); ctx.setLineDash([]);
         }
         if (cutProgress > 0) {
-          ctx.fillStyle = '#4a1d24';
-          ctx.beginPath(); ctx.ellipse(4, 10, 84 * cutProgress, 34 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
+          // 腹腔深紅肌肉與肋骨
+          ctx.fillStyle = '#4a151d'; ctx.beginPath(); ctx.ellipse(2, 10, 88 * cutProgress, 36 * cutProgress, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 224, 214, 0.45)'; ctx.lineWidth = 2;
+          for (var rb = -56; rb <= 42; rb += 14) { ctx.beginPath(); ctx.moveTo(rb, -20 * cutProgress); ctx.quadraticCurveTo(rb - 6, 8, rb + 4, 26 * cutProgress); ctx.stroke(); }
         }
         if (prepStep === 1) drawRealisticOrgans();
+
+        // 銀青層疊半透明魚鱗
         for (var i = 0; i < scales.length; i++) {
           var s = scales[i]; if (s.life <= 0) continue;
-          ctx.save(); ctx.globalAlpha = Math.max(0, s.life);
-          ctx.fillStyle = '#e0fbfc'; ctx.strokeStyle = '#457b9d'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(s.ox, s.oy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.globalAlpha = Math.max(0, s.life * 0.92); ctx.translate(s.ox, s.oy);
+          var scG = ctx.createRadialGradient(-3, -3, 1, 0, 0, 12);
+          scG.addColorStop(0, '#ffffff'); scG.addColorStop(0.5, '#cfe8f2'); scG.addColorStop(1, '#5d8ba3');
+          ctx.fillStyle = scG; ctx.strokeStyle = '#3d6378'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(0, 0, 11.5, -Math.PI * 0.55, Math.PI * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
         ctx.restore();
 
         ctx.fillStyle = '#ffffff';
-        for (var j = 0; j < saltDots.length; j++) {
-          ctx.beginPath(); ctx.arc(saltDots[j].x, saltDots[j].y, 4 * sf, 0, Math.PI * 2); ctx.fill();
-        }
+        for (var j = 0; j < saltDots.length; j++) { ctx.beginPath(); ctx.arc(saltDots[j].x, saltDots[j].y, 3.5 * sf, 0, Math.PI * 2); ctx.fill(); }
       }
 
       function drawDryScene() {
         var sky = ctx.createLinearGradient(0, 0, 0, H * 0.65);
-        sky.addColorStop(0, '#629cc4'); sky.addColorStop(1, '#f7e5d2');
+        sky.addColorStop(0, rainEvent ? '#475569' : '#629cc4'); sky.addColorStop(1, rainEvent ? '#94a3b8' : '#f7e5d2');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#dfcfb0'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
-        ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.18, 34 * sf, 0, Math.PI * 2); ctx.fill();
-        drawGhibliClouds();
 
         var rackY = H * 0.36;
         ctx.strokeStyle = '#684e3b'; ctx.lineWidth = 12 * sf; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(W * 0.1, H * 0.66); ctx.lineTo(W * 0.14, rackY - 12);
-        ctx.moveTo(W * 0.9, H * 0.66); ctx.lineTo(W * 0.86, rackY - 12);
-        ctx.moveTo(W * 0.08, rackY); ctx.lineTo(W * 0.92, rackY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W * 0.08, H * 0.66); ctx.lineTo(W * 0.12, rackY - 12);
+        ctx.moveTo(W * 0.92, H * 0.66); ctx.lineTo(W * 0.88, rackY - 12); ctx.moveTo(W * 0.06, rackY); ctx.lineTo(W * 0.94, rackY); ctx.stroke();
 
         for (var i = 0; i < rackFish.length; i++) {
           var f = rackFish[i];
-          if (!f.hung) {
-            ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(f.slotX, rackY + 38 * sf, 20 * sf, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-          }
+          if (!f.hung) { ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(f.slotX, rackY + 38 * sf, 18 * sf, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+          ctx.save(); ctx.translate(f.x, f.y); if (f.hung || f.stolenBy) ctx.rotate(Math.PI / 2); ctx.scale(sf * 0.92, sf * 0.92); drawRealisticFish('flying', 32, 0); ctx.restore();
         }
-        for (var j = 0; j < rackFish.length; j++) {
-          var rf = rackFish[j];
-          ctx.save(); ctx.translate(rf.x, rf.y);
-          if (rf.hung || rf.stolenBy) ctx.rotate(Math.PI / 2);
-          ctx.scale(sf * 0.95, sf * 0.95);
-          drawRealisticFish('flying', 32, 0);
-          ctx.restore();
+        // 棚布
+        if (tarpCovered) {
+          ctx.fillStyle = 'rgba(30, 64, 175, 0.88)'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(W * 0.04, rackY - 22, W * 0.92, 128 * sf, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('☔ 棚布已蓋好，魚乾安全！', W / 2, rackY + 46 * sf);
         }
+        // 小鳥
         for (var k = 0; k < birds.length; k++) {
-          var b = birds[k];
-          ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sf, sf);
-          var wy = Math.sin(b.wing) * 9;
+          var b = birds[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sf, sf);
           ctx.fillStyle = '#8d5b4c'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(-6, -2); ctx.quadraticCurveTo(-22, -14 + wy, -28, wy);
-          ctx.moveTo(6, -2); ctx.quadraticCurveTo(22, -14 + wy, 28, wy); ctx.stroke();
-          ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.moveTo(15, -2); ctx.lineTo(24, 2); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(9, -3, 3.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(10, -3, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-6, -2); ctx.lineTo(-26, Math.sin(b.wing) * 10); ctx.moveTo(6, -2); ctx.lineTo(26, Math.sin(b.wing) * 10); ctx.stroke();
           ctx.restore();
+        }
+        // 小狗
+        for (var d = 0; d < dogs.length; d++) {
+          var dg = dogs[d]; ctx.save(); ctx.translate(dg.x, dg.y); ctx.scale(sf, sf);
+          ctx.fillStyle = '#c68b59'; ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(20, -10, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(24, -12, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐕', 0, -24);
+          ctx.restore();
+        }
+        // 大雨
+        if (rainEvent) {
+          ctx.strokeStyle = 'rgba(224,242,254,0.8)'; ctx.lineWidth = 2;
+          for (var rdi = 0; rdi < rainDrops.length; rdi++) { var rd = rainDrops[rdi]; ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 4, rd.y + 18); ctx.stroke(); }
         }
       }
 
       function render() {
         ctx.save();
         if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
-        if (phase === 'catch' || phase === 'start' || phase === 'pause' || phase === 'broken') drawCatchScene();
+        if (phase === 'catch' || phase === 'broken' || phase === 'pause') drawCatchScene();
         else if (phase === 'prep') drawPrepScene();
         else if (phase === 'dry' || phase === 'end') drawDryScene();
-        drawPaperTexture();
         ctx.restore();
 
-        if (flashAlpha > 0) {
-          ctx.fillStyle = 'rgba(255,255,255,' + flashAlpha + ')'; ctx.fillRect(0, 0, W, H);
-        }
-        for (var i = 0; i < particles.length; i++) {
-          var p = particles[i]; ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-        ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.round(19 * sf) + 'px "Noto Sans TC", sans-serif';
-        for (var j = 0; j < floatingTexts.length; j++) {
-          var t = floatingTexts[j]; ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
-          ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 4; ctx.strokeText(t.text, t.x, t.y);
-          ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
-        }
+        if (flashAlpha > 0) { ctx.fillStyle = 'rgba(255,255,255,' + flashAlpha + ')'; ctx.fillRect(0, 0, W, H); }
+        for (var i = 0; i < particles.length; i++) { var p = particles[i]; ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.round(18 * sf) + 'px "Noto Sans TC", sans-serif';
+        for (var j = 0; j < floatingTexts.length; j++) { var t = floatingTexts[j]; ctx.globalAlpha = Math.max(0, t.life / t.maxLife); ctx.strokeStyle = '#2b241f'; ctx.lineWidth = 4; ctx.strokeText(t.text, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y); }
         ctx.globalAlpha = 1;
       }
 
@@ -1408,6 +1276,8 @@
         var dt = Math.min(0.05, (ts - lastTime) / 1000);
         lastTime = ts; update(dt); render(); requestAnimationFrame(loop);
       }
+
+      renderMapUI();
       requestAnimationFrame(loop);
     })();
   </script>
