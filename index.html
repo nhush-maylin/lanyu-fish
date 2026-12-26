@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蘭嶼達悟族・飛魚季 v7 精準修正版</title>
+  <title>蘭嶼達悟族・飛魚季 v8（含人數後台與背景音樂）</title>
   <style>
     * {
       box-sizing: border-box;
@@ -42,7 +42,8 @@
     }
     .hud-pill.level { background: #ffe599; color: #6c4600; border-color: #b07d2b; }
     .hud-pill.boat { background: #d8f3dc; color: #1b4332; border-color: #2d6a4f; }
-    #soundBtn { pointer-events: auto; cursor: pointer; background: #fcf6e8; }
+    #soundBtn, #bgmBtn, #adminBtn { pointer-events: auto; cursor: pointer; background: #fcf6e8; }
+    #adminBtn { background: #e8eef5; color: #1d3557; border-color: #1d3557; }
     #hintBanner {
       position: absolute;
       top: max(56px, calc(env(safe-area-inset-top) + 46px));
@@ -69,11 +70,12 @@
       background: #fcf6e8;
       border: 4px solid #3a2e25;
       border-radius: 24px;
-      max-width: 450px; width: 100%;
+      max-width: 460px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
       padding: 24px 20px;
       text-align: center;
       box-shadow: 0 18px 40px rgba(34, 48, 56, 0.35);
-      position: relative; overflow: hidden;
+      position: relative;
     }
     .tao-stripe {
       position: absolute; left: 0; right: 0; height: 10px;
@@ -95,11 +97,14 @@
     .btn {
       background: #b83b3b; color: #fcf6e8;
       border: 3px solid #2b241f; border-radius: 999px;
-      font-size: 16px; font-weight: 800;
-      padding: 11px 30px; cursor: pointer;
+      font-size: 15px; font-weight: 800;
+      padding: 10px 26px; cursor: pointer;
       box-shadow: 0 4px 0 #2b241f;
+      margin: 4px;
     }
     .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b241f; }
+    .btn.secondary { background: #457b9d; }
+    .btn.neutral { background: #6c757d; }
     .tip-box {
       background: #fff3cd;
       border-left: 5px solid #b07d2b;
@@ -107,11 +112,35 @@
       text-align: left; font-size: 13.5px; line-height: 1.6; color: #4a3520;
       margin: 12px 0 16px;
     }
+    /* 後台統計樣式 */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #eef5ee; border: 2px solid #b7d4be;
+      border-radius: 12px; padding: 10px 6px;
+    }
+    .stat-num { font-size: 24px; font-weight: 900; color: #1d3557; }
+    .stat-label { font-size: 11px; font-weight: 700; color: #4a5759; margin-top: 2px; }
+    .log-box {
+      text-align: left; background: #fff; border: 2px solid #d4c5a9;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #3a2e25;
+      max-height: 110px; overflow-y: auto; margin: 10px 0; line-height: 1.6;
+    }
+    .cloud-input {
+      width: 100%; padding: 7px 10px; border-radius: 8px;
+      border: 2px solid #b07d2b; font-size: 12px; margin: 6px 0;
+      user-select: text; -webkit-user-select: text;
+    }
   </style>
 </head>
 <body>
   <div id="gameContainer">
     <canvas id="gameCanvas"></canvas>
+
+    <!-- 自訂真實歌曲音檔：若同資料夾有 tao-song.mp3 會自動優先播放 -->
+    <audio id="customBgm" src="tao-song.mp3" loop preload="auto"></audio>
 
     <div id="hud">
       <div class="hud-group">
@@ -120,7 +149,11 @@
         <div class="hud-pill boat" id="boatPill">🚣 小拼板舟</div>
         <div class="hud-pill" id="progressPill">分數 0 / 10</div>
       </div>
-      <button id="soundBtn" class="hud-pill" type="button">🔊 開</button>
+      <div class="hud-group">
+        <button id="bgmBtn" class="hud-pill" type="button">🎵 音樂：開</button>
+        <button id="soundBtn" class="hud-pill" type="button">🔊 音效</button>
+        <button id="adminBtn" class="hud-pill" type="button">📊 後台</button>
+      </div>
     </div>
 
     <div id="hintBanner"></div>
@@ -129,7 +162,7 @@
       <div class="card">
         <div class="tao-stripe top"></div>
         <h1>蘭嶼達悟族・飛魚季</h1>
-        <div class="subtitle">v7 精準判定・手繪魚類・寫實解剖版</div>
+        <div class="subtitle">v8 精準判定・海洋歌謠背景音樂・人數後台版</div>
         <div class="rules">
           <div><b>① 達悟魚類分級（滿 10 分換大船！）</b>：</div>
           <div>・<b>男人魚 (+3 分)</b>：鬼頭刀、石斑</div>
@@ -164,6 +197,50 @@
           從區分男人魚、女人魚與老人魚、遵守不誤捕海豚的禁忌，到敬重地清理魚隻並細心日曬，這就是蘭嶼達悟族世代傳承的海洋生活。
         </div>
         <button id="restartBtn" class="btn" type="button">再玩一次</button>
+        <div class="tao-stripe bottom"></div>
+      </div>
+    </div>
+
+    <!-- 累積遊戲人數後台視窗 -->
+    <div id="adminOverlay" class="overlay hidden">
+      <div class="card">
+        <div class="tao-stripe top"></div>
+        <h1>📊 遊戲數據後台</h1>
+        <div class="subtitle">本機累積統計 & 雲端同步設定</div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="statPlays">0</div>
+            <div class="stat-label">累積遊玩人次</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statWins">0</div>
+            <div class="stat-label">全破通關次數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statDolphin">0</div>
+            <div class="stat-label">誤捕海豚次數</div>
+          </div>
+        </div>
+
+        <div style="text-align:left; font-size:12px; font-weight:700; color:#264653; margin-top:8px;">
+          最近遊玩紀錄（最多保留 20 筆）：
+        </div>
+        <div class="log-box" id="statLogs">尚無紀錄</div>
+
+        <div style="text-align:left; font-size:12px; color:#4a3520; background:#fff3cd; padding:8px 10px; border-radius:10px; margin:8px 0;">
+          <b>跨裝置全球人數同步（選填）</b>：<br>
+          若想統計所有不同裝置的總人數，可貼上 Google Apps Script Web App 網址：
+          <input type="text" id="cloudUrlInput" class="cloud-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button id="saveCloudBtn" class="btn secondary" style="padding:5px 14px; font-size:12px;" type="button">儲存同步網址</button>
+          <span id="cloudStatus" style="font-size:11px; color:#2d6a4f; font-weight:700;"></span>
+        </div>
+
+        <div style="margin-top:10px;">
+          <button id="exportCsvBtn" class="btn secondary" style="padding:8px 16px; font-size:13px;" type="button">匯出 CSV</button>
+          <button id="resetStatsBtn" class="btn neutral" style="padding:8px 16px; font-size:13px;" type="button">重置本機數據</button>
+          <button id="closeAdminBtn" class="btn" style="padding:8px 20px; font-size:13px;" type="button">關閉</button>
+        </div>
         <div class="tao-stripe bottom"></div>
       </div>
     </div>
@@ -202,18 +279,101 @@
       var progressPill = document.getElementById('progressPill');
       var hintBanner = document.getElementById('hintBanner');
       var soundBtn = document.getElementById('soundBtn');
+      var bgmBtn = document.getElementById('bgmBtn');
+      var adminBtn = document.getElementById('adminBtn');
       var startOverlay = document.getElementById('startOverlay');
       var stageOverlay = document.getElementById('stageOverlay');
       var endOverlay = document.getElementById('endOverlay');
+      var adminOverlay = document.getElementById('adminOverlay');
       var startBtn = document.getElementById('startBtn');
       var nextStageBtn = document.getElementById('nextStageBtn');
       var restartBtn = document.getElementById('restartBtn');
       var stageTitle = document.getElementById('stageTitle');
       var stageInfo = document.getElementById('stageInfo');
+      var customBgm = document.getElementById('customBgm');
 
-      // 音效
+      // ===== 數據後台系統 (localStorage + 選填雲端 API) =====
+      var STATS_KEY = 'lanyu_tao_fish_stats_v8';
+      var CLOUD_KEY = 'lanyu_tao_fish_cloud_url';
+
+      function loadStats() {
+        try {
+          var raw = localStorage.getItem(STATS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { plays: 0, wins: 0, dolphins: 0, logs: [] };
+      }
+      function saveStats(s) {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
+      }
+      function recordEvent(type, detail) {
+        var s = loadStats();
+        var nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
+        if (type === 'play') s.plays += 1;
+        if (type === 'win') s.wins += 1;
+        if (type === 'dolphin') s.dolphins += 1;
+        s.logs.unshift('[' + nowStr + '] ' + detail);
+        if (s.logs.length > 20) s.logs.length = 20;
+        saveStats(s);
+
+        // 若有設定雲端同步網址，背景送出紀錄
+        var cloudUrl = localStorage.getItem(CLOUD_KEY) || '';
+        if (cloudUrl) {
+          try {
+            fetch(cloudUrl + '?event=' + encodeURIComponent(type) + '&time=' + encodeURIComponent(nowStr), { mode: 'no-cors' });
+          } catch (e) {}
+        }
+      }
+      function renderAdminPanel() {
+        var s = loadStats();
+        document.getElementById('statPlays').textContent = s.plays;
+        document.getElementById('statWins').textContent = s.wins;
+        document.getElementById('statDolphin').textContent = s.dolphins;
+        document.getElementById('statLogs').innerHTML = s.logs.length > 0
+          ? s.logs.map(function(l) { return '<div>' + l + '</div>'; }).join('')
+          : '尚無紀錄';
+        document.getElementById('cloudUrlInput').value = localStorage.getItem(CLOUD_KEY) || '';
+      }
+
+      adminBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        renderAdminPanel();
+        adminOverlay.classList.remove('hidden');
+      });
+      document.getElementById('closeAdminBtn').addEventListener('click', function() {
+        adminOverlay.classList.add('hidden');
+      });
+      document.getElementById('saveCloudBtn').addEventListener('click', function() {
+        var u = document.getElementById('cloudUrlInput').value.trim();
+        localStorage.setItem(CLOUD_KEY, u);
+        document.getElementById('cloudStatus').textContent = u ? '✅ 已儲存' : '已清除';
+        setTimeout(function() { document.getElementById('cloudStatus').textContent = ''; }, 2000);
+      });
+      document.getElementById('resetStatsBtn').addEventListener('click', function() {
+        if (confirm('確定要重置本機累積數據嗎？')) {
+          saveStats({ plays: 0, wins: 0, dolphins: 0, logs: [] });
+          renderAdminPanel();
+        }
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', function() {
+        var s = loadStats();
+        var csv = '\uFEFF項目,數量\n累積遊玩人次,' + s.plays + '\n全破通關次數,' + s.wins + '\n誤捕海豚次數,' + s.dolphins + '\n\n最近紀錄\n' + s.logs.join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'lanyu-fish-stats.csv'; a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // ===== 音效與達悟族海洋歌謠風背景音樂 =====
       var soundEnabled = true;
+      var bgmEnabled = true;
+      var bgmRunning = false;
+      var usingCustomAudio = false;
+      var bgmTimer = null;
+      var oceanGain = null;
       var audioCtx = null;
+
       function ensureAudio() {
         try {
           if (!audioCtx) {
@@ -223,6 +383,105 @@
           if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         } catch (e) {}
       }
+
+      // 內建合成：海浪環境音 + 達悟族划船歌謠風（五聲音階呼應節奏）
+      var melodyIdx = 0;
+      // 仿南島/蘭嶼海洋歌謠常見的溫暖五聲音階 (A3, C4, D4, E4, G4, A4)
+      var chantNotes = [220, 261.6, 293.7, 329.6, 293.7, 261.6, 220, 0, 329.6, 392.0, 329.6, 293.7, 261.6, 293.7, 220, 0];
+
+      function startOceanAmbience() {
+        if (!audioCtx || oceanGain) return;
+        try {
+          var len = audioCtx.sampleRate * 3;
+          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var data = buf.getChannelData(0);
+          var lastOut = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            data[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = data[i];
+            data[i] *= 2.4;
+          }
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          var filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass'; filter.frequency.value = 340;
+          oceanGain = audioCtx.createGain();
+          oceanGain.gain.value = bgmEnabled ? 0.055 : 0;
+          src.connect(filter); filter.connect(oceanGain); oceanGain.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      function playChantStep() {
+        if (!bgmEnabled || usingCustomAudio || !audioCtx) return;
+        var now = audioCtx.currentTime;
+        // 划槳低沉節奏（咚—）
+        if (melodyIdx % 2 === 0) {
+          var drum = audioCtx.createOscillator();
+          var dg = audioCtx.createGain();
+          drum.type = 'sine';
+          drum.frequency.setValueAtTime(110, now);
+          drum.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+          dg.gain.setValueAtTime(0.09, now);
+          dg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          drum.connect(dg); dg.connect(audioCtx.destination);
+          drum.start(now); drum.stop(now + 0.26);
+        }
+        // 歌謠哼鳴旋律（柔和三角波 + 輕微抖音）
+        var freq = chantNotes[melodyIdx % chantNotes.length];
+        if (freq > 0) {
+          var osc = audioCtx.createOscillator();
+          var lfo = audioCtx.createOscillator();
+          var lfoGain = audioCtx.createGain();
+          var g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          lfo.frequency.value = 4.8; lfoGain.gain.value = 3.2;
+          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.055, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); lfo.start(now);
+          osc.stop(now + 0.6); lfo.stop(now + 0.6);
+        }
+        melodyIdx++;
+      }
+
+      function startBgm() {
+        ensureAudio();
+        if (bgmRunning) return;
+        bgmRunning = true;
+        // 嘗試播放自訂的 tao-song.mp3，若檔案不存在則自動改用內建歌謠合成
+        customBgm.volume = 0.45;
+        var playPromise = customBgm.play();
+        if (playPromise !== undefined) {
+          playPromise.then(function() {
+            usingCustomAudio = true;
+          }).catch(function() {
+            usingCustomAudio = false;
+            startOceanAmbience();
+            if (!bgmTimer) bgmTimer = setInterval(playChantStep, 520);
+          });
+        } else {
+          startOceanAmbience();
+          if (!bgmTimer) bgmTimer = setInterval(playChantStep, 520);
+        }
+      }
+
+      bgmBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        bgmEnabled = !bgmEnabled;
+        bgmBtn.textContent = bgmEnabled ? '🎵 音樂：開' : '🔇 音樂：關';
+        if (usingCustomAudio) {
+          if (bgmEnabled) customBgm.play().catch(function(){});
+          else customBgm.pause();
+        } else if (oceanGain) {
+          oceanGain.gain.value = bgmEnabled ? 0.055 : 0;
+        }
+      });
+
       function playTone(freq, dur, type, vol, slideTo) {
         if (!soundEnabled) return;
         try {
@@ -271,7 +530,7 @@
       soundBtn.addEventListener('click', function(e) {
         e.stopPropagation();
         soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? '🔊 開' : '🔇 關';
+        soundBtn.textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
       });
 
       var phase = 'start';
@@ -335,6 +594,7 @@
       }
 
       function triggerDolphinPenalty() {
+        recordEvent('dolphin', '第 1 關誤捕黑色海豚');
         boat.broken = true;
         playThunderCrash();
         shakeTime = 0.5;
@@ -386,8 +646,6 @@
         saltShakes = 0;
         boatPill.style.display = 'none';
 
-        // 魚頭朝右（+x）的真實魚類解剖位置：
-        // 鰓在最右邊（鰓蓋後方）→ 肝與膽在腹腔前下方 → 鰾在脊椎下方（腹腔上方）→ 胃腸在中後腹腔
         organs = [
           { key: 'gill', label: '鰓', ox: 60, oy: -4, r: 20, removed: false },
           { key: 'liver', label: '肝', ox: 32, oy: 18, r: 17, removed: false },
@@ -460,8 +718,21 @@
         };
       }
 
-      startBtn.addEventListener('click', function() { ensureAudio(); playSplash(); startOverlay.classList.add('hidden'); startCatchStage(1); });
-      restartBtn.addEventListener('click', function() { ensureAudio(); playSplash(); endOverlay.classList.add('hidden'); startCatchStage(1); });
+      startBtn.addEventListener('click', function() {
+        ensureAudio();
+        startBgm();
+        playSplash();
+        recordEvent('play', '開始體驗遊戲');
+        startOverlay.classList.add('hidden');
+        startCatchStage(1);
+      });
+      restartBtn.addEventListener('click', function() {
+        ensureAudio();
+        playSplash();
+        recordEvent('play', '重新遊玩遊戲');
+        endOverlay.classList.add('hidden');
+        startCatchStage(1);
+      });
       window.addEventListener('resize', resize); resize();
 
       window.addEventListener('keydown', function(e) {
@@ -624,6 +895,7 @@
                 if (dryLevel < 2) {
                   showStageClear('日曬 Lv.1 完成！', '☀️ 接下來一次要曬 <b>5 隻魚乾</b>，小心小鳥俯衝！', '挑戰 Lv.2', function() { initDryStage(2); });
                 } else {
+                  recordEvent('win', '完成飛魚季全破');
                   phase = 'end'; hintBanner.style.display = 'none'; endOverlay.classList.remove('hidden');
                 }
               }, 420);
@@ -695,7 +967,6 @@
             spawnTimer = Math.max(0.4, 1.0 - catchLevel * 0.15) + Math.random() * 0.3;
           }
 
-          // 嚴格對應畫面上的漁網圓心與半徑
           var netOn = boat.netTimer > 0;
           var bScale = sf * (boat.big ? 1.24 : 1.0);
           var netVisualR = 72 * (boat.big ? 1.22 : 1.0) * bScale;
@@ -781,7 +1052,6 @@
         }
       }
 
-      // ===== 全面精緻化繪製真實魚類（保留海豚高質感） =====
       function drawRealisticFish(id, r, wing) {
         var ink = '#1e1b18';
         ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
@@ -795,20 +1065,16 @@
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.55, -2, 2.8, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.58, -2, 1.4, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'flying') {
-          // 精緻手繪飛魚
           var fg = ctx.createLinearGradient(0, -r * 0.38, 0, r * 0.38);
           fg.addColorStop(0, '#1f363d'); fg.addColorStop(0.5, '#709fb0'); fg.addColorStop(1, '#eef5f6');
-          // 尾鰭
           ctx.fillStyle = '#1f363d';
           ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.quadraticCurveTo(-r * 1.35, -r * 0.5, -r * 1.48, -r * 0.55);
           ctx.lineTo(-r * 1.15, 0); ctx.lineTo(-r * 1.55, r * 0.65); ctx.quadraticCurveTo(-r * 1.25, r * 0.42, -r * 0.85, 0); ctx.fill();
-          // 魚身
           ctx.fillStyle = fg;
           ctx.beginPath();
           ctx.moveTo(r * 1.1, 0); ctx.quadraticCurveTo(r * 0.5, -r * 0.36, -r * 0.9, -r * 0.12);
           ctx.lineTo(-r * 0.9, r * 0.12); ctx.quadraticCurveTo(r * 0.3, r * 0.38, r * 1.1, 0); ctx.closePath();
           ctx.fill(); ctx.stroke();
-          // 大翅膀胸鰭
           var wf = Math.sin(wing || 0) * 5;
           ctx.fillStyle = 'rgba(184, 212, 220, 0.82)';
           ctx.beginPath(); ctx.moveTo(r * 0.35, -2); ctx.quadraticCurveTo(-r * 0.4, -r * 1.35 + wf, -r * 1.05, -r * 1.15 + wf);
@@ -816,7 +1082,6 @@
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.68, -2, 3.6, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.71, -2, 1.9, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'mahi') {
-          // 精緻鬼頭刀
           ctx.fillStyle = '#1d3557';
           ctx.beginPath(); ctx.moveTo(r * 0.55, -r * 0.48); ctx.quadraticCurveTo(-r * 0.2, -r * 0.52, -r * 0.82, -r * 0.22);
           ctx.lineTo(-r * 0.82, -r * 0.08); ctx.lineTo(r * 0.55, -r * 0.18); ctx.closePath(); ctx.fill();
@@ -832,7 +1097,6 @@
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.08, 3.2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.75, -r * 0.08, 1.6, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'grouper') {
-          // 精緻石斑
           var gg = ctx.createLinearGradient(0, -r * 0.45, 0, r * 0.45);
           gg.addColorStop(0, '#5a5343'); gg.addColorStop(1, '#b5ac9a');
           ctx.fillStyle = '#4a4437';
@@ -848,7 +1112,6 @@
           ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.12, 3.4, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.64, -r * 0.12, 1.5, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'chub') {
-          // 精緻白毛
           var cg = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5);
           cg.addColorStop(0, '#5a6b6e'); cg.addColorStop(0.5, '#c9d4d6'); cg.addColorStop(1, '#f4f8f8');
           ctx.fillStyle = '#4e5d60';
@@ -858,7 +1121,6 @@
           ctx.lineTo(-r * 0.9, r * 0.12); ctx.quadraticCurveTo(r * 0.25, r * 0.62, r * 1.0, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.08, 2.8, 0, Math.PI * 2); ctx.fill();
         } else if (id === 'butterfly') {
-          // 精緻蝴蝶魚
           var bg = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.78);
           bg.addColorStop(0, '#fff3b0'); bg.addColorStop(1, '#f4a261');
           ctx.fillStyle = bg;
@@ -866,7 +1128,6 @@
           ctx.fillStyle = '#1e1b18'; ctx.fillRect(r * 0.24, -r * 0.56, r * 0.18, r * 1.12);
           ctx.beginPath(); ctx.moveTo(r * 0.72, -3); ctx.lineTo(r * 1.04, 2); ctx.lineTo(r * 0.72, 6); ctx.closePath(); ctx.fill();
         } else {
-          // 精緻角蝶
           ctx.fillStyle = '#fcf6e8';
           ctx.beginPath(); ctx.ellipse(0, 0, r * 0.74, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#1b1b24'; ctx.fillRect(-r * 0.28, -r * 0.62, r * 0.26, r * 1.24);
@@ -876,7 +1137,6 @@
         }
       }
 
-      // ===== 真實位置魚內臟繪製 =====
       function drawRealisticOrgans() {
         for (var i = 0; i < organs.length; i++) {
           var og = organs[i]; if (og.removed) continue;
